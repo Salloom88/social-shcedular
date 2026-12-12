@@ -8,7 +8,12 @@
 	auto_https off
 }
 
-{$APP_DOMAIN:localhost} {
+# auto_https off alone does NOT move a real-looking hostname off port 443 —
+# it only drops the managed cert + the http->https redirect. The address
+# still has to be told explicitly to use plain HTTP (http://, or :80), or
+# Caddy keeps listening on 443 here, where nothing (no Traefik, no internet)
+# ever connects, while :80 — where Traefik actually forwards — has no listener.
+http://{$APP_DOMAIN:localhost} {
     # Uploaded media (STORAGE_BACKEND=local) lives on the media_data volume,
     # which docker-compose.prod.yml mounts read-only here. Serving it from
     # Caddy keeps large images and video off the Gunicorn worker threads and
