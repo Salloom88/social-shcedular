@@ -55,6 +55,12 @@ services:
 
   caddy:
     image: caddy:2-alpine
+    # --watch: Caddy otherwise reads /etc/caddy/Caddyfile once at startup and
+    # never looks again. The Caddyfile is bind-mounted (below), so a deploy
+    # that only edits it changes nothing else about this service — compose
+    # won't recreate a container just because a file *it mounted* changed on
+    # disk — and Caddy would keep serving the stale config indefinitely.
+    command: caddy run --config /etc/caddy/Caddyfile --adapter caddyfile --watch
     # No host ports published here: Dokploy's own Traefik already owns the
     # host's 80/443 and terminates TLS for the configured domain, then
     # forwards plain HTTP to this service over the internal compose network
