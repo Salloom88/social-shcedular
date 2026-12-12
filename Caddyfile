@@ -60,7 +60,17 @@
     }
 
     handle {
-        reverse_proxy app:8000
+        # Caddy only ever receives traffic from Dokploy's Traefik over plain
+        # HTTP (auto_https is off above), but reverse_proxy still stamps
+        # X-Forwarded-Proto from the scheme of *that* hop by default, i.e.
+        # "http" — which would overwrite Traefik's own header and make
+        # Django's SECURE_SSL_REDIRECT (production.py) 301-redirect every
+        # request, right back through the same plain-HTTP hop: a loop.
+        # Every request that reaches this site block already arrived via
+        # Traefik's TLS-terminated https://APP_DOMAIN, so this is accurate.
+        reverse_proxy app:8000 {
+            header_up X-Forwarded-Proto https
+        }
     }
 
     encode gzip
