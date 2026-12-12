@@ -6,15 +6,17 @@ services:
       - .env
     environment:
       - DJANGO_SETTINGS_MODULE=config.settings.production
-      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/brightbean
     depends_on:
       postgres:
         condition: service_healthy
 
   app:
+    build: .
     command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 4 --threads 2
     volumes:
       - media_data:/app/media
+    env_file:
+      - .env
     environment:
       - DJANGO_SETTINGS_MODULE=config.settings.production
     depends_on:
@@ -23,8 +25,12 @@ services:
     restart: unless-stopped
 
   worker:
+    build: .
+    command: python manage.py run_studio_worker
     volumes:
       - media_data:/app/media
+    env_file:
+      - .env
     environment:
       - DJANGO_SETTINGS_MODULE=config.settings.production
     depends_on:
@@ -33,13 +39,27 @@ services:
     restart: unless-stopped
 
   postgres:
+    image: postgres:16-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-brightbean}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
 
   caddy:
     image: caddy:2-alpine
-    ports:
-      - "80:80"
-      - "443:443"
+    # No host ports published here: Dokploy's own Traefik already owns the
+    # host's 80/443 and terminates TLS for the configured domain, then
+    # forwards plain HTTP to this service over the internal compose network
+    # (see domain.create → serviceName: caddy, port: 80). Publishing 80/443
+    # here too would collide with Traefik's bind and fail to start.
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
       - caddy_data:/data
@@ -56,5 +76,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  postgres_data:
+  media_data:
   caddy_data:
   caddy_config:

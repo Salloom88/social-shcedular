@@ -1,3 +1,13 @@
+{
+	# Dokploy's Traefik sits in front of this container and already terminates
+	# TLS for APP_DOMAIN, forwarding plain HTTP here. Without this, Caddy's
+	# automatic HTTPS would try (and fail, since it isn't internet-reachable)
+	# to get its own cert, and would redirect this plain-HTTP traffic to
+	# https://APP_DOMAIN — which Traefik would then re-decrypt and resend here,
+	# an infinite redirect loop for the browser.
+	auto_https off
+}
+
 {$APP_DOMAIN:localhost} {
     # Uploaded media (STORAGE_BACKEND=local) lives on the media_data volume,
     # which docker-compose.prod.yml mounts read-only here. Serving it from
