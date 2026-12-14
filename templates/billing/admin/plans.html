@@ -1,0 +1,46 @@
+{% extends "layouts/platform_admin.html" %}
+{% block title %}Plans - Platform Admin - Brightbean{% endblock %}
+{% block content %}
+<div class="max-w-4xl">
+    <div class="flex items-center justify-between mb-8">
+        <h2 class="text-xl font-semibold" style="color: var(--text-primary);">Plans</h2>
+        <a href="{% url 'billing_admin:plan_create' %}" class="btn-neutral px-5 py-2 text-sm font-medium rounded-full cursor-pointer" style="background: var(--neutral-900); color: white;">New plan</a>
+    </div>
+
+    <div class="rounded-lg overflow-hidden" style="border: 1px solid var(--border);">
+        <table class="w-full text-sm">
+            <thead>
+                <tr style="background: var(--surface-1, var(--neutral-50));">
+                    <th class="px-4 py-2 text-left" style="color: var(--text-tertiary);">Name</th>
+                    <th class="px-4 py-2 text-left" style="color: var(--text-tertiary);">Price</th>
+                    <th class="px-4 py-2 text-left" style="color: var(--text-tertiary);">Limits</th>
+                    <th class="px-4 py-2 text-left" style="color: var(--text-tertiary);">Status</th>
+                    <th class="px-4 py-2"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plan in plans %}
+                <tr style="border-top: 1px solid var(--border);">
+                    <td class="px-4 py-3" style="color: var(--text-primary);">
+                        {{ plan.name }}
+                        {% if plan.is_default %}<span class="ml-2 text-xs px-2 py-0.5 rounded-full" style="background: var(--neutral-100); color: var(--text-tertiary);">default</span>{% endif %}
+                    </td>
+                    <td class="px-4 py-3" style="color: var(--text-secondary);">{{ plan.price_monthly }} {{ plan.currency }}/mo</td>
+                    <td class="px-4 py-3" style="color: var(--text-secondary);">
+                        {{ plan.max_workspaces|default:"∞" }} ws &middot; {{ plan.max_members|default:"∞" }} seats
+                    </td>
+                    <td class="px-4 py-3" style="color: var(--text-tertiary);">
+                        {% if plan.is_active %}Active{% else %}Inactive{% endif %}{% if not plan.is_public %} &middot; Private{% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        <a href="{% url 'billing_admin:plan_edit' plan.id %}" style="color: var(--text-primary);">Edit</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td class="px-4 py-6 text-center" colspan="5" style="color: var(--text-tertiary);">No plans yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

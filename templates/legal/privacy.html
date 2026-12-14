@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Privacy Policy · BrightBean Studio{% endblock %}
+
+{% block auth_content %}
+<div class="w-full max-w-3xl px-4 py-12 mx-auto">
+  <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-8">
+    <h1 class="text-2xl font-bold mb-2" style="color: var(--text-primary);">Privacy Policy</h1>
+    <p class="text-sm text-stone-500 mb-8">Last updated: December 2026</p>
+
+    <div class="prose prose-stone max-w-none text-sm leading-relaxed" style="color: var(--text-primary);">
+      <p>BrightBean Studio ("Studio", "we", "us") is a social media management platform that lets you
+      plan, compose, schedule, publish, and monitor content across connected social media accounts.
+      This policy explains what information we collect, how we use it, and how to reach us.</p>
+
+      <h2 class="text-lg font-semibold mt-6 mb-2">1. Information we collect</h2>
+      <ul class="list-disc pl-5 space-y-1">
+        <li><strong>Account information</strong> — your name, email address, and password (or the
+        identifier from a third-party sign-in provider, such as Google).</li>
+        <li><strong>Connected platform data</strong> — when you connect a social media account (e.g.
+        Facebook, Instagram, LinkedIn, TikTok, YouTube), we store an access token and the account/page
+        identifiers needed to publish content, read comments and messages, and show analytics on your
+        behalf. Tokens and other platform credentials are encrypted at rest.</li>
+        <li><strong>Content you create</strong> — posts, captions, media files, comments, replies, and
+        related metadata you create or upload while using Studio.</li>
+        <li><strong>Billing information</strong> — if your organization is on a paid plan, we store the
+        plan, billing cycle, and payment status. Card and payment details are handled directly by our
+        payment processors (Paymob, PayPal, Thawani) or, for bank transfer, by your bank — we do not
+        store full card numbers or bank credentials.</li>
+        <li><strong>Usage data</strong> — basic technical data (IP address, browser, timestamps) used for
+        security, rate-limiting, and troubleshooting.</li>
+      </ul>
+
+      <h2 class="text-lg font-semibold mt-6 mb-2">2. How we use this information</h2>
+      <ul class="list-disc pl-5 space-y-1">
+        <li>To operate the service: publishing scheduled posts, syncing comments/DMs, and displaying
+        analytics for the accounts you connect.</li>
+        <li>To let you sign in, manage your organization, workspaces, and team members.</li>
+        <li>To send you transactional email (invitations, approval requests, notifications you've opted
+        into) — never to sell or rent your data to third parties.</li>
+        <li>To enforce plan limits and process payments for paid plans.</li>
+        <li>To detect abuse, secure accounts, and comply with legal obligations.</li>
+      </ul>
+
+      <h2 class="text-lg font-semibold mt-6 mb-2">3. Third-party platforms</h2>
+      <p>When you connect a social media account, Studio only requests the permissions needed for the
+      features you use (publishing, inbox, analytics) and only acts on your explicit instructions (e.g.
+      scheduling a post). You can disconnect a platform at any time from your account settings, which
+      revokes Studio's access token for that platform.</p>
+
+      <h2 class="text-lg font-semibold mt-6 mb-2">4. Data retention and deletion</h2>
+      <p>If you delete your organization, most data is removed after a grace period so you have time to
+      change your mind; connected-platform tokens are revoked immediately. You can request deletion of
+      your account and data at any time by contacting us at the email below.</p>
+
+      <h2 class="text-lg font-semibold mt-6 mb-2">5. Security</h2>
+      <p>Platform credentials and other sensitive fields are encrypted at rest. Access to administrative
+      functions is restricted by role, and payment-gateway webhooks are cryptographically verified.</p>
+
+      <h2 class="text-lg font-semibold mt-6 mb-2">6. Contact</h2>
+      <p>Questions about this policy or your data can be sent to
+      <a href="mailto:rashdis@oman-web.com" class="underline">rashdis@oman-web.com</a>.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

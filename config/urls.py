@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path, re_path
+from django.views.generic import TemplateView
 from django.views.static import serve
 
 from apps.accounts.views import health_check
@@ -16,6 +17,8 @@ logger = logging.getLogger(__name__)
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", health_check, name="health_check"),
+    path("privacy/", TemplateView.as_view(template_name="legal/privacy.html"), name="privacy_policy"),
+    path("terms/", TemplateView.as_view(template_name="legal/terms.html"), name="terms_of_service"),
     path("accounts/", include("apps.accounts.urls")),
     path("accounts/", include("allauth.urls")),
     path("organizations/", include("apps.organizations.urls")),
@@ -23,6 +26,8 @@ urlpatterns = [
     # /organizations/api-keys/ so the page sits alongside General,
     # Workspaces, Team Members in the settings sidebar.
     path("organizations/api-keys/", include("apps.api_keys.urls")),
+    path("organizations/billing/", include("apps.billing.urls")),
+    path("platform/billing/", include("apps.billing.urls_admin")),
     path("workspaces/", include("apps.workspaces.urls")),
     path("members/", include("apps.members.urls")),
     path("settings/", include("apps.settings_manager.urls")),
@@ -34,6 +39,7 @@ urlpatterns = [
     path("workspace/<uuid:workspace_id>/analytics/", include("apps.analytics.urls")),
     path("webhooks/", include("apps.inbox.webhook_urls")),
     path("webhooks/", include("apps.common.webhook_urls")),
+    path("webhooks/", include("apps.billing.webhook_urls")),
     # Agent API (Phase 2) — programmatic access for external AI agents.
     # Authenticated via scoped bearer tokens issued from the Organization
     # → API Keys page. OpenAPI docs at /api/v1/docs. ``agent_api.urls``

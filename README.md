@@ -23,7 +23,9 @@
 
 ## About BrightBean Studio
 
-BrightBean Studio is an open-source, self-hostable social media management platform built for creators, agencies and SMBs. It does what Sendible, SocialPilot, or ContentStudio do, but free and without per-seat, per-channel, or per-workspace limits. Plan, compose, schedule, approve, publish, and monitor content across Facebook, Instagram, LinkedIn, TikTok, YouTube, Pinterest, Threads, Bluesky, Google Business Profile, Mastodon, and DEV.to from a single multi-workspace dashboard.
+BrightBean Studio is an open-source, self-hostable social media management platform built for creators, agencies and SMBs. It does what Sendible, SocialPilot, or ContentStudio do, with no aggregator middleman and no vendor lock-in. Plan, compose, schedule, approve, publish, and monitor content across Facebook, Instagram, LinkedIn, TikTok, YouTube, Pinterest, Threads, Bluesky, Google Business Profile, Mastodon, and DEV.to from a single multi-workspace dashboard.
+
+By default every org is unlimited, same as always. A deployment that wants to run this as a paid service for its own customers can turn on [configurable plans and subscriptions](#billing--subscriptions) — per-plan workspace/seat caps billed through Paymob, PayPal, Thawani, or manual bank transfer — from the platform admin panel, with no code changes.
 
 It's for people managing many client accounts under one roof who'd rather own their social stack than pay $100–300/month to a SaaS vendor. Every feature is available to every user. No paid tier, no feature gate, no upsell.
 
@@ -45,6 +47,7 @@ A free hosted version is available at [brightbean.xyz/studio](https://brightbean
 | **Notifications** | In-app, email, and webhook delivery with per-user preferences for every event type. |
 | **Security & ops** | Encrypted token & credential storage, Google SSO, Sentry support, and a 14-day org-deletion grace period for non-YouTube data. YouTube connections and copied API data are removed immediately when deletion is requested. 2FA (TOTP) is on the roadmap. |
 | **White-label friendly** | Per-workspace branding (logo, colors) and workspace defaults for hashtags, first comments, and posting templates. |
+| **Billing & subscriptions** | Super-admin-configurable plans (workspace/seat caps, pricing, currency), billed through Paymob, PayPal, Thawani, or manual bank transfer. Off by default — every org stays unlimited until a plan is actually assigned. |
 
 ### A quick look
 
@@ -740,6 +743,41 @@ No developer app registration needed. Users connect by entering a personal **API
 3. Copy the generated key and paste it when connecting your account in Brightbean Studio
 
 Posts publish as DEV.to articles (title + Markdown body). The key can be revoked at any time from the same settings page.
+
+## Billing & Subscriptions
+
+A deployment can optionally charge its own customers for workspace/seat capacity — separate from, and unrelated to, the hosted Intelligence AI add-on, which is billed through its own Stripe-backed microservice. Nothing here is required: a fresh deployment has no plans configured and every org stays unlimited, exactly as before.
+
+### How it works
+
+- A **Plan** (configurable in the platform admin panel) sets a workspace cap, a seat (member) cap, a price, a currency, and monthly/yearly pricing. Either cap left blank means unlimited.
+- One **Plan** can be flagged `is_default` — every newly-created Organization (and any pre-existing one with no subscription yet) is assigned it automatically. Ship an "Unlimited" default plan to keep today's behavior, or a capped free tier to push everyone toward a paid plan.
+- There is **no auto-recurring charge**. Paymob and Thawani have no dependable subscription-object API, and a bank transfer can never auto-charge by definition — so every gateway works the same way: one checkout per billing period. A background sweep (every 6 hours) moves a lapsed, unpaid subscription from `active` → `past_due` → (after a 3-day grace period) `canceled`, at which point the org drops back to the default plan. Paying again at any point reactivates it.
+- Workspace creation and team invitations are gated on the org's current plan; everything else is unaffected.
+
+### Platform admin panel
+
+Reachable at **`{APP_URL}/platform/billing/`** by any user with `is_superuser` (the same flag Django's `createsuperuser` sets — there's no separate "platform admin" role). From there a super admin can:
+
+- create/edit Plans (pricing, currency, workspace/seat caps, which plan is default)
+- enable/configure each payment gateway, including the bank-transfer instructions customers see
+- override any single organization's plan or subscription status directly
+- review and approve/reject bank-transfer proof-of-payment submissions
+
+The same models are also registered in Django's own `/admin/` for raw CRUD/search, consistent with the rest of this codebase.
+
+### Payment gateways
+
+Four gateways, each independently optional — enable only the ones you need. **Env vars always take precedence over what's configured in the platform admin panel** (the same precedence already documented above for Platform Credentials); a gateway with no env vars at all falls through to the DB row.
+
+| Gateway | Region | Env vars | Notes |
+|---|---|---|---|
+| **Paymob** | Egypt | `PAYMOB_API_KEY`, `PAYMOB_INTEGRATION_ID`, `PAYMOB_IFRAME_ID`, `PAYMOB_HMAC_SECRET` | Hosted payment page shown in an in-page iframe. Webhook at `{APP_URL}/webhooks/billing/paymob/`, verified via Paymob's documented HMAC-SHA512 scheme. |
+| **PayPal** | International | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID` | Orders API (one-time `CAPTURE`, not the Subscriptions API — keeps PayPal's shape identical to the other three gateways). Webhook at `{APP_URL}/webhooks/billing/paypal/`, verified via PayPal's `verify-webhook-signature` API. |
+| **Thawani** | Oman | `THAWANI_SECRET_KEY`, `THAWANI_PUBLISHABLE_KEY` | Hosted checkout session, amounts in baisa. No signed webhook in Thawani's API — payment is confirmed by an authenticated server-to-server session lookup on return, not by trusting the redirect. |
+| **Bank transfer** | Any | *(none — configure instructions in the platform admin panel instead)* | Customer uploads a receipt (image or PDF); a super admin manually approves or rejects it from the Payments review queue. |
+
+Set `PAYMOB_IFRAME_ID`'s domain (`https://accept.paymob.com`) and PayPal/Thawani's checkout hosts in your CSP if you've customized `CSP_FRAME_SRC` / `CSP_FORM_ACTION` away from the defaults in `config/settings/base.py`.
 
 ## Inbox: Backfill Historical Messages
 

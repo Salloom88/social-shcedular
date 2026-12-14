@@ -1,0 +1,77 @@
+{% extends "layouts/settings.html" %}
+{% block title %}Upgrade - Billing - Brightbean{% endblock %}
+{% block content %}
+<div class="max-w-3xl" x-data="{ cycle: 'monthly' }">
+    <h2 class="text-xl font-semibold mb-2" style="color: var(--text-primary);">Upgrade your plan</h2>
+    <p class="text-sm mb-8" style="color: var(--text-tertiary);">Choose a plan, then a payment method.</p>
+
+    <div class="flex items-center gap-2 mb-6">
+        <button type="button" @click="cycle = 'monthly'"
+                class="px-4 py-1.5 text-sm font-medium rounded-full cursor-pointer"
+                :style="cycle === 'monthly' ? 'background: var(--neutral-900); color: white;' : 'background: var(--neutral-100); color: var(--text-primary);'">
+            Monthly
+        </button>
+        <button type="button" @click="cycle = 'yearly'"
+                class="px-4 py-1.5 text-sm font-medium rounded-full cursor-pointer"
+                :style="cycle === 'yearly' ? 'background: var(--neutral-900); color: white;' : 'background: var(--neutral-100); color: var(--text-primary);'">
+            Yearly
+        </button>
+    </div>
+
+    {% if not gateways %}
+    <div class="rounded-lg p-4 mb-6 text-sm" style="background: var(--error-soft, #FEE2E2); color: var(--error-500, #EF4444);">
+        No payment method is configured on this deployment yet. Contact your administrator.
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for plan in plans %}
+        <div class="rounded-lg p-5 flex flex-col"
+             style="border: 1px solid {% if plan.id|stringformat:'s' == current_plan_id %}var(--neutral-900){% else %}var(--border){% endif %}; background: var(--surface-0);">
+            <h3 class="text-base font-semibold mb-1" style="color: var(--text-primary);">{{ plan.name }}</h3>
+            <p class="text-sm mb-4" style="color: var(--text-tertiary);">{{ plan.description }}</p>
+            <p class="text-2xl font-semibold mb-1" style="color: var(--text-primary);">
+                <span x-show="cycle === 'monthly'">{{ plan.price_monthly }} {{ plan.currency }}<span class="text-sm font-normal" style="color: var(--text-tertiary);">/mo</span></span>
+                <span x-show="cycle === 'yearly'">{{ plan.price_yearly|default:plan.price_monthly }} {{ plan.currency }}<span class="text-sm font-normal" style="color: var(--text-tertiary);">/yr</span></span>
+            </p>
+            <ul class="text-sm mb-5 flex-1" style="color: var(--text-secondary);">
+                <li>{% if plan.max_workspaces %}{{ plan.max_workspaces }} workspace(s){% else %}Unlimited workspaces{% endif %}</li>
+                <li>{% if plan.max_members %}{{ plan.max_members }} member(s){% else %}Unlimited members{% endif %}</li>
+            </ul>
+            {% if plan.id|stringformat:'s' == current_plan_id %}
+            <span class="text-center text-sm font-medium py-2" style="color: var(--text-tertiary);">Current plan</span>
+            {% else %}
+            <div x-data="{ open: false }">
+                <button type="button" @click="open = true" {% if not gateways %}disabled{% endif %}
+                        class="btn-neutral w-full px-5 py-2 text-sm font-medium rounded-full cursor-pointer disabled:opacity-50"
+                        style="background: var(--neutral-900); color: white;">
+                    Choose {{ plan.name }}
+                </button>
+                <div x-show="open" x-teleport="body" x-cloak class="fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.5);">
+                    <div @click.outside="open = false" class="rounded-lg p-6 w-full max-w-sm" style="background: var(--surface-0);">
+                        <h4 class="text-base font-semibold mb-4" style="color: var(--text-primary);">Pay with</h4>
+                        <form method="POST" action="{% url 'billing:upgrade' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="plan_id" value="{{ plan.id }}">
+                            <input type="hidden" name="billing_cycle" :value="cycle">
+                            <div class="flex flex-col gap-2 mb-5">
+                                {% for code, label in gateway_choices %}
+                                <label class="flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer" style="border: 1px solid var(--border);">
+                                    <input type="radio" name="gateway" value="{{ code }}" required>
+                                    <span class="text-sm" style="color: var(--text-primary);">{{ label }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            <button type="submit" class="btn-neutral w-full px-5 py-2 text-sm font-medium rounded-full cursor-pointer" style="background: var(--neutral-900); color: white;">
+                                Continue
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

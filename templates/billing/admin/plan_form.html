@@ -1,0 +1,84 @@
+{% extends "layouts/platform_admin.html" %}
+{% block title %}{% if plan %}Edit Plan{% else %}New Plan{% endif %} - Platform Admin - Brightbean{% endblock %}
+{% block content %}
+<div class="max-w-xl">
+    <h2 class="text-xl font-semibold mb-8" style="color: var(--text-primary);">{% if plan %}Edit {{ plan.name }}{% else %}New plan{% endif %}</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+                <label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Name</label>
+                <input type="text" name="name" value="{{ plan.name|default:'' }}" required maxlength="100"
+                       class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Slug</label>
+                <input type="text" name="slug" value="{{ plan.slug|default:'' }}" maxlength="100" placeholder="auto from name"
+                       class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Description</label>
+            <input type="text" name="description" value="{{ plan.description|default:'' }}" maxlength="500"
+                   class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 mb-4">
+            <div>
+                <label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Currency</label>
+                <select name="currency" class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+                    <option value="OMR" {% if plan.currency == "OMR" or not plan %}selected{% endif %}>OMR</option>
+                    <option value="USD" {% if plan.currency == "USD" %}selected{% endif %}>USD</option>
+                    <option value="EGP" {% if plan.currency == "EGP" %}selected{% endif %}>EGP</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Price / month</label>
+                <input type="number" step="0.001" name="price_monthly" value="{{ plan.price_monthly|default:'0' }}"
+                       class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Price / year</label>
+                <input type="number" step="0.001" name="price_yearly" value="{{ plan.price_yearly|default:'' }}" placeholder="12x monthly"
+                       class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 mb-6">
+            <div>
+                <label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Max workspaces</label>
+                <input type="number" min="0" name="max_workspaces" value="{{ plan.max_workspaces|default:'' }}" placeholder="unlimited"
+                       class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Max members</label>
+                <input type="number" min="0" name="max_members" value="{{ plan.max_members|default:'' }}" placeholder="unlimited"
+                       class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Sort order</label>
+                <input type="number" name="sort_order" value="{{ plan.sort_order|default:'0' }}"
+                       class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-2 mb-6">
+            <label class="flex items-center gap-2 text-sm" style="color: var(--text-primary);">
+                <input type="checkbox" name="is_active" {% if plan.is_active or not plan %}checked{% endif %}> Active (visible/usable)
+            </label>
+            <label class="flex items-center gap-2 text-sm" style="color: var(--text-primary);">
+                <input type="checkbox" name="is_public" {% if plan.is_public or not plan %}checked{% endif %}> Public (shown on upgrade page)
+            </label>
+            <label class="flex items-center gap-2 text-sm" style="color: var(--text-primary);">
+                <input type="checkbox" name="is_default" {% if plan.is_default %}checked{% endif %}> Default plan for new organizations
+            </label>
+        </div>
+
+        <button type="submit" class="btn-neutral px-5 py-2 text-sm font-medium rounded-full cursor-pointer" style="background: var(--neutral-900); color: white;">
+            {% if plan %}Save changes{% else %}Create plan{% endif %}
+        </button>
+    </form>
+</div>
+{% endblock %}

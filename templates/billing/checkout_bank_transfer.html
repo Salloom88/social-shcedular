@@ -1,0 +1,24 @@
+{% extends "layouts/settings.html" %}
+{% block title %}Bank Transfer - Billing - Brightbean{% endblock %}
+{% block content %}
+<div class="max-w-xl">
+    <h2 class="text-xl font-semibold mb-2" style="color: var(--text-primary);">Pay by bank transfer</h2>
+    <p class="text-sm mb-6" style="color: var(--text-tertiary);">
+        {{ plan.name }} ({{ cycle }}) &middot; {{ amount }} {{ plan.currency }}
+    </p>
+
+    <div class="rounded-lg p-4 mb-6 text-sm whitespace-pre-line" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-secondary);">{{ instructions }}</div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label for="proof" class="block text-sm font-semibold mb-2" style="color: var(--text-primary);">Proof of transfer</label>
+        <p class="text-xs mb-2" style="color: var(--text-tertiary);">JPEG, PNG, WebP, or PDF, up to 10MB.</p>
+        <input type="file" id="proof" name="proof" accept=".jpg,.jpeg,.png,.webp,.pdf" required
+               class="w-full text-sm mb-5" style="color: var(--text-primary);">
+        <button type="submit" class="btn-neutral px-5 py-2 text-sm font-medium rounded-full cursor-pointer"
+                style="background: var(--neutral-900); color: white;">
+            Submit for review
+        </button>
+    </form>
+</div>
+{% endblock %}

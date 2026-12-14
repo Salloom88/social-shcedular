@@ -1,0 +1,54 @@
+{% extends "layouts/platform_admin.html" %}
+{% block title %}Subscriptions - Platform Admin - Brightbean{% endblock %}
+{% block content %}
+<div class="max-w-5xl">
+    <h2 class="text-xl font-semibold mb-6" style="color: var(--text-primary);">Subscriptions</h2>
+
+    <form method="GET" class="mb-6">
+        <input type="text" name="q" value="{{ q }}" placeholder="Search organization..."
+               class="input-focus px-3 py-2 text-sm rounded-lg outline-none w-64" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+    </form>
+
+    <div class="rounded-lg overflow-hidden" style="border: 1px solid var(--border);">
+        <table class="w-full text-sm">
+            <thead>
+                <tr style="background: var(--surface-1, var(--neutral-50));">
+                    <th class="px-4 py-2 text-left" style="color: var(--text-tertiary);">Organization</th>
+                    <th class="px-4 py-2 text-left" style="color: var(--text-tertiary);">Plan</th>
+                    <th class="px-4 py-2 text-left" style="color: var(--text-tertiary);">Status</th>
+                    <th class="px-4 py-2 text-left" style="color: var(--text-tertiary);">Period ends</th>
+                    <th class="px-4 py-2 text-left" style="color: var(--text-tertiary);">Override</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subscriptions %}
+                <tr style="border-top: 1px solid var(--border);">
+                    <td class="px-4 py-3" style="color: var(--text-primary);">{{ sub.organization.name }}</td>
+                    <td class="px-4 py-3" style="color: var(--text-secondary);">{{ sub.plan.name }}</td>
+                    <td class="px-4 py-3" style="color: var(--text-secondary);">{{ sub.get_status_display }}</td>
+                    <td class="px-4 py-3" style="color: var(--text-tertiary);">{{ sub.current_period_end|date:"M j, Y"|default:"—" }}</td>
+                    <td class="px-4 py-3">
+                        <form method="POST" action="{% url 'billing_admin:subscription_override' sub.id %}" class="flex items-center gap-2">
+                            {% csrf_token %}
+                            <select name="plan_id" class="text-xs px-2 py-1 rounded" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+                                {% for plan in plans %}
+                                <option value="{{ plan.id }}" {% if plan.id == sub.plan_id %}selected{% endif %}>{{ plan.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <select name="status" class="text-xs px-2 py-1 rounded" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+                                <option value="active" {% if sub.status == "active" %}selected{% endif %}>Active</option>
+                                <option value="past_due" {% if sub.status == "past_due" %}selected{% endif %}>Past due</option>
+                                <option value="canceled" {% if sub.status == "canceled" %}selected{% endif %}>Canceled</option>
+                            </select>
+                            <button type="submit" class="text-xs px-3 py-1 rounded-full cursor-pointer" style="background: var(--neutral-100); color: var(--text-primary);">Apply</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td class="px-4 py-6 text-center" colspan="5" style="color: var(--text-tertiary);">No subscriptions yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

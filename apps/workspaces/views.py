@@ -6,6 +6,7 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
+from apps.billing.services import ensure_subscription
 from apps.media_library.validators import image_upload_name
 from apps.members.decorators import require_org_role
 from apps.members.models import OrgMembership, WorkspaceMembership
@@ -31,6 +32,14 @@ def workspace_create(request):
 
     if not request.org:
         return redirect("dashboard")
+
+    subscription = ensure_subscription(request.org)
+    if not subscription.can_add_workspace():
+        messages.error(
+            request,
+            f'Your "{subscription.plan.name}" plan allows up to {subscription.plan.max_workspaces} workspace(s). Upgrade to add another.',
+        )
+        return redirect("organizations:workspaces")
 
     workspace = Workspace.objects.create(
         organization=request.org,

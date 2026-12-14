@@ -66,6 +66,11 @@ LOCAL_APPS = [
     "apps.approvals",
     "apps.client_portal",
     "apps.onboarding",
+    # Always installed — every Organization needs a Plan/Subscription row
+    # regardless of which payment gateways (if any) are configured. Gateway
+    # checkout/webhook surfaces individually no-op when unconfigured; see
+    # apps.billing.gateways.get_gateway.
+    "apps.billing",
     # Always installed (migrations consistent across deployments). URLs +
     # templates short-circuit when ``settings.INTELLIGENCE_ENABLED`` is False,
     # so self-hosters who don't set the Intelligence env vars get no
@@ -413,6 +418,11 @@ CSP_IMG_SRC = ("'self'", "data:", "blob:", "https:")
 CSP_FONT_SRC = ("'self'",)
 CSP_CONNECT_SRC = ("'self'", "https://cdn.jsdelivr.net")
 CSP_MEDIA_SRC = ("'self'", "blob:", "https:")
+# Paymob's hosted payment page is embedded in an iframe (apps.billing's
+# checkout_iframe.html), not navigated to — that needs frame-src, not
+# form-action. PayPal and Thawani are full-page redirects, which CSP doesn't
+# govern at all.
+CSP_FRAME_SRC = ("'self'", "https://accept.paymob.com")
 CSP_FORM_ACTION = (
     "'self'",
     "https://accounts.google.com",
@@ -765,3 +775,26 @@ if INTELLIGENCE_ENABLED:
                 f"localhost / 127.0.0.1 dev tunnels) — current value would "
                 f"leak Intelligence API keys in transit."
             )
+
+
+# ---------------------------------------------------------------------------
+# Studio's own billing gateways (apps.billing) — a different product from
+# Intelligence above: what an Organization pays Studio itself for workspace
+# and seat capacity.
+#
+# Env vars always win over the DB GatewayCredential row a super admin can set
+# in /platform/billing/ — same precedence apps.credentials documents for
+# platform OAuth creds. A gateway with no env vars set at all falls through
+# to the DB row; see apps.billing.gateways.resolve_gateway_config.
+# ---------------------------------------------------------------------------
+PAYMOB_API_KEY = env("PAYMOB_API_KEY", default="")
+PAYMOB_INTEGRATION_ID = env("PAYMOB_INTEGRATION_ID", default="")
+PAYMOB_IFRAME_ID = env("PAYMOB_IFRAME_ID", default="")
+PAYMOB_HMAC_SECRET = env("PAYMOB_HMAC_SECRET", default="")
+
+PAYPAL_CLIENT_ID = env("PAYPAL_CLIENT_ID", default="")
+PAYPAL_CLIENT_SECRET = env("PAYPAL_CLIENT_SECRET", default="")
+PAYPAL_WEBHOOK_ID = env("PAYPAL_WEBHOOK_ID", default="")
+
+THAWANI_SECRET_KEY = env("THAWANI_SECRET_KEY", default="")
+THAWANI_PUBLISHABLE_KEY = env("THAWANI_PUBLISHABLE_KEY", default="")

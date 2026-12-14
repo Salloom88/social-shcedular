@@ -1,0 +1,44 @@
+{% extends "layouts/platform_admin.html" %}
+{% block title %}Payments - Platform Admin - Brightbean{% endblock %}
+{% block content %}
+<div class="max-w-5xl">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-semibold" style="color: var(--text-primary);">Payments</h2>
+        <div class="flex gap-2">
+            <a href="?status=awaiting_review" class="text-xs px-3 py-1.5 rounded-full cursor-pointer" style="background: {% if status == 'awaiting_review' %}var(--neutral-900){% else %}var(--neutral-100){% endif %}; color: {% if status == 'awaiting_review' %}white{% else %}var(--text-primary){% endif %};">Awaiting review</a>
+            <a href="?" class="text-xs px-3 py-1.5 rounded-full cursor-pointer" style="background: {% if not status %}var(--neutral-900){% else %}var(--neutral-100){% endif %}; color: {% if not status %}white{% else %}var(--text-primary){% endif %};">All</a>
+        </div>
+    </div>
+
+    <div class="flex flex-col gap-3">
+        {% for payment in payments %}
+        <div class="rounded-lg p-4" style="border: 1px solid var(--border); background: var(--surface-0);">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-sm font-semibold" style="color: var(--text-primary);">{{ payment.organization.name }} &middot; {{ payment.plan.name }} ({{ payment.get_billing_cycle_display }})</p>
+                    <p class="text-xs mt-0.5" style="color: var(--text-tertiary);">
+                        {{ payment.get_gateway_display }} &middot; {{ payment.amount }} {{ payment.currency }} &middot; {{ payment.get_status_display }} &middot; {{ payment.created_at|date:"M j, Y H:i" }}
+                    </p>
+                    {% if payment.proof_file %}
+                    <a href="{{ payment.proof_file.url }}" target="_blank" class="text-xs mt-1 inline-block" style="color: var(--text-primary); text-decoration: underline;">View proof of transfer</a>
+                    {% endif %}
+                    {% if payment.admin_note %}
+                    <p class="text-xs mt-1" style="color: var(--text-tertiary);">Note: {{ payment.admin_note }}</p>
+                    {% endif %}
+                </div>
+                {% if payment.status == "awaiting_review" %}
+                <form method="POST" action="{% url 'billing_admin:payment_review' payment.id %}" class="flex items-center gap-2 shrink-0">
+                    {% csrf_token %}
+                    <input type="text" name="note" placeholder="Note (optional)" class="text-xs px-2 py-1 rounded w-32" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">
+                    <button type="submit" name="action" value="approve" class="text-xs px-3 py-1.5 rounded-full cursor-pointer" style="background: var(--success-500, #22C55E); color: white;">Approve</button>
+                    <button type="submit" name="action" value="reject" class="text-xs px-3 py-1.5 rounded-full cursor-pointer" style="background: var(--error-500, #EF4444); color: white;">Reject</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-sm" style="color: var(--text-tertiary);">No payments{% if status %} with that status{% endif %}.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "layouts/settings.html" %}
+{% block title %}Billing - Settings - Brightbean{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+    <h2 class="text-xl font-semibold mb-8" style="color: var(--text-primary);">Billing</h2>
+
+    <div class="rounded-lg p-5 mb-8" style="border: 1px solid var(--border); background: var(--surface-0);">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wide mb-1" style="color: var(--text-tertiary);">Current plan</p>
+                <h3 class="text-lg font-semibold" style="color: var(--text-primary);">{{ plan.name }}</h3>
+                <p class="text-sm mt-1" style="color: var(--text-secondary);">
+                    {{ workspace_count }}{% if plan.max_workspaces %} / {{ plan.max_workspaces }}{% endif %} workspace(s) &middot;
+                    {{ member_count }}{% if plan.max_members %} / {{ plan.max_members }}{% endif %} member(s)
+                </p>
+                {% if subscription.current_period_end %}
+                <p class="text-sm mt-1" style="color: var(--text-tertiary);">
+                    {% if subscription.status == 'past_due' %}Past due since{% else %}Renews{% endif %}
+                    {{ subscription.current_period_end|date:"F j, Y" }}
+                </p>
+                {% endif %}
+            </div>
+            <a href="{% url 'billing:upgrade' %}"
+               class="btn-neutral px-5 py-2 text-sm font-medium rounded-full cursor-pointer whitespace-nowrap"
+               style="background: var(--neutral-100); color: var(--text-primary);">
+                {% if plan.price_monthly %}Change plan{% else %}Upgrade{% endif %}
+            </a>
+        </div>
+        {% if subscription.status == 'past_due' %}
+        <div class="mt-4 rounded-lg p-3 text-sm" style="background: var(--error-soft, #FEE2E2); color: var(--error-500, #EF4444);">
+            Your last payment didn't go through. Renew before the grace period ends to avoid losing access to paid features.
+        </div>
+        {% endif %}
+    </div>
+
+    <h3 class="text-sm font-semibold mb-3" style="color: var(--text-primary);">Payment history</h3>
+    {% if payments %}
+    <div class="rounded-lg overflow-hidden" style="border: 1px solid var(--border);">
+        <table class="w-full text-sm">
+            <tbody>
+                {% for payment in payments %}
+                <tr style="border-top: 1px solid var(--border);">
+                    <td class="px-4 py-3" style="color: var(--text-primary);">{{ payment.plan.name }} &middot; {{ payment.get_billing_cycle_display }}</td>
+                    <td class="px-4 py-3" style="color: var(--text-secondary);">{{ payment.get_gateway_display }}</td>
+                    <td class="px-4 py-3" style="color: var(--text-secondary);">{{ payment.amount }} {{ payment.currency }}</td>
+                    <td class="px-4 py-3" style="color: var(--text-tertiary);">{{ payment.get_status_display }}</td>
+                    <td class="px-4 py-3 text-right" style="color: var(--text-tertiary);">{{ payment.created_at|date:"M j, Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-sm" style="color: var(--text-tertiary);">No payments yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

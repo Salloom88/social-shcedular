@@ -1,0 +1,54 @@
+{% extends "layouts/platform_admin.html" %}
+{% block title %}{{ label }} - Platform Admin - Brightbean{% endblock %}
+{% block content %}
+<div class="max-w-xl">
+    <h2 class="text-xl font-semibold mb-8" style="color: var(--text-primary);">{{ label }}</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        <label class="flex items-center gap-2 text-sm mb-3" style="color: var(--text-primary);">
+            <input type="checkbox" name="is_enabled" {% if credential.is_enabled %}checked{% endif %}> Enabled
+        </label>
+        {% if code != "bank_transfer" %}
+        <label class="flex items-center gap-2 text-sm mb-6" style="color: var(--text-primary);">
+            <input type="checkbox" name="is_sandbox" {% if credential.is_sandbox %}checked{% endif %}> Sandbox / test mode
+        </label>
+        {% endif %}
+
+        {% if code == "paymob" %}
+        <input type="hidden" name="config_keys" value="api_key,integration_id,iframe_id,hmac_secret">
+        <div class="mb-4"><label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">API key</label>
+            <input type="password" name="config_api_key" value="{{ credential.config.api_key|default:'' }}" class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);"></div>
+        <div class="mb-4"><label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Integration ID</label>
+            <input type="text" name="config_integration_id" value="{{ credential.config.integration_id|default:'' }}" class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);"></div>
+        <div class="mb-4"><label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Iframe ID</label>
+            <input type="text" name="config_iframe_id" value="{{ credential.config.iframe_id|default:'' }}" class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);"></div>
+        <div class="mb-6"><label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">HMAC secret</label>
+            <input type="password" name="config_hmac_secret" value="{{ credential.config.hmac_secret|default:'' }}" class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);"></div>
+        {% elif code == "paypal" %}
+        <input type="hidden" name="config_keys" value="client_id,client_secret,webhook_id">
+        <div class="mb-4"><label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Client ID</label>
+            <input type="text" name="config_client_id" value="{{ credential.config.client_id|default:'' }}" class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);"></div>
+        <div class="mb-4"><label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Client secret</label>
+            <input type="password" name="config_client_secret" value="{{ credential.config.client_secret|default:'' }}" class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);"></div>
+        <div class="mb-6"><label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Webhook ID</label>
+            <input type="text" name="config_webhook_id" value="{{ credential.config.webhook_id|default:'' }}" class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);"></div>
+        {% elif code == "thawani" %}
+        <input type="hidden" name="config_keys" value="secret_key,publishable_key">
+        <div class="mb-4"><label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Secret key</label>
+            <input type="password" name="config_secret_key" value="{{ credential.config.secret_key|default:'' }}" class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);"></div>
+        <div class="mb-6"><label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Publishable key</label>
+            <input type="text" name="config_publishable_key" value="{{ credential.config.publishable_key|default:'' }}" class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);"></div>
+        {% elif code == "bank_transfer" %}
+        <div class="mb-6">
+            <label class="block text-sm font-semibold mb-1" style="color: var(--text-primary);">Instructions shown to the customer</label>
+            <textarea name="instructions" rows="6" class="input-focus w-full px-3 py-2 text-sm rounded-lg outline-none" style="border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);">{{ credential.instructions }}</textarea>
+        </div>
+        {% endif %}
+
+        <button type="submit" class="btn-neutral px-5 py-2 text-sm font-medium rounded-full cursor-pointer" style="background: var(--neutral-900); color: white;">
+            Save
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -10,6 +10,7 @@ def provision_organization_and_workspace(user):
     Skips if the user already belongs to an organization (e.g. invited users).
     Safe to call multiple times - the guard is idempotent.
     """
+    from apps.billing.services import ensure_subscription
     from apps.members.models import OrgMembership, WorkspaceMembership
     from apps.organizations.models import Organization
     from apps.workspaces.models import Workspace
@@ -22,6 +23,7 @@ def provision_organization_and_workspace(user):
         name="My Organization",
         default_timezone="UTC",
     )
+    ensure_subscription(org)
 
     OrgMembership.objects.create(
         user=user,

@@ -115,6 +115,15 @@ def create_invitation(org, email, org_role, workspace_assignments, invited_by, *
     if org_role == OrgMembership.OrgRole.OWNER:
         raise ValueError("Cannot invite someone as an organization owner.")
 
+    from apps.billing.services import ensure_subscription
+
+    subscription = ensure_subscription(org)
+    if not subscription.can_add_member():
+        raise ValueError(
+            f'Your "{subscription.plan.name}" plan allows up to {subscription.plan.max_members} member(s) '
+            "(including pending invites). Upgrade to invite more."
+        )
+
     # Enforce org-role hierarchy: inviter cannot grant a role above their own.
     # Default `inviter` to `invited_by` so legacy callers without the kwarg
     # still get an enforced check (no silent bypass).

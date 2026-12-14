@@ -1,0 +1,24 @@
+{% extends "layouts/platform_admin.html" %}
+{% block title %}Gateways - Platform Admin - Brightbean{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+    <h2 class="text-xl font-semibold mb-2" style="color: var(--text-primary);">Payment gateways</h2>
+    <p class="text-sm mb-8" style="color: var(--text-tertiary);">
+        A gateway configured via environment variables always overrides what's set here — see the README's Billing section.
+    </p>
+
+    <div class="flex flex-col gap-3">
+        {% for row in rows %}
+        <a href="{% url 'billing_admin:gateway_edit' row.code %}" class="flex items-center justify-between rounded-lg p-4" style="border: 1px solid var(--border); background: var(--surface-0);">
+            <div>
+                <p class="text-sm font-semibold" style="color: var(--text-primary);">{{ row.label }}</p>
+                <p class="text-xs mt-0.5" style="color: var(--text-tertiary);">
+                    {% if row.credential.is_enabled %}Enabled{% if row.credential.is_sandbox %} &middot; Sandbox{% endif %}{% else %}Disabled{% endif %}
+                </p>
+            </div>
+            <span class="text-sm" style="color: var(--text-primary);">Configure</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
