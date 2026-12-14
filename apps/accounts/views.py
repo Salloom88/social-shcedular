@@ -12,9 +12,15 @@ def health_check(request):
     return JsonResponse({"status": "ok"})
 
 
-@login_required
 def dashboard(request):
-    """Main dashboard - redirects to last used workspace or shows org overview."""
+    """``/`` — the public landing page for anonymous visitors, else the
+    authenticated dashboard (redirects to the last used workspace or shows
+    the org overview). One view because both live at the same URL name,
+    which ``redirect("dashboard")`` call sites rely on.
+    """
+    if not request.user.is_authenticated:
+        return _landing_page(request)
+
     from apps.members.models import WorkspaceMembership
 
     user = request.user
@@ -42,6 +48,79 @@ def dashboard(request):
         return redirect("calendar:calendar", workspace_id=membership.workspace.id)
 
     return render(request, "accounts/dashboard.html")
+
+
+def _landing_page(request):
+    from decimal import Decimal
+
+    from django.conf import settings
+    from django.urls import reverse
+
+    from apps.billing.models import Plan, Subscription
+
+    from .marketing_i18n import MARKETING_STRINGS, plan_capacity_labels, resolve_language
+    from .signup_links import custom_signup_url, signup_allowed
+
+    lang = resolve_language(request)
+    t = MARKETING_STRINGS[lang]
+    currency_symbols = {"OMR": "OMR", "USD": "$", "EGP": "EGP"}
+
+    def fmt(value, currency):
+        places = 3 if currency == Plan.Currency.OMR else 2
+        return str(value.quantize(Decimal(1).scaleb(-places)))
+
+    db_plans = list(Plan.objects.filter(is_active=True, is_public=True).order_by("sort_order", "price_monthly"))
+    # Highlight the plan a super admin flagged is_default; failing that, the
+    # middle tier of however many are on offer (the usual "most popular" slot).
+    highlighted_slug = next(
+        (p.slug for p in db_plans if p.is_default),
+        db_plans[len(db_plans) // 2].slug if db_plans else None,
+    )
+
+    plans = []
+    for p in db_plans:
+        workspaces_label, members_label = plan_capacity_labels(p.max_workspaces, p.max_members, lang)
+        plans.append(
+            {
+                "slug": p.slug,
+                "name": p.name,
+                "description": p.description or t["plan_default_desc"],
+                "currency": p.currency,
+                "currency_symbol": currency_symbols.get(p.currency, p.currency),
+                "monthly_price": fmt(p.price_monthly, p.currency),
+                "yearly_price": fmt(p.price_for_cycle(Subscription.BillingCycle.YEARLY), p.currency),
+                "workspaces_label": workspaces_label,
+                "members_label": members_label,
+                "is_highlighted": p.slug == highlighted_slug,
+            }
+        )
+
+    base_url = f"{request.scheme}://{request.get_host()}/"
+    other_lang = "ar" if lang == "en" else "en"
+
+    response = render(
+        request,
+        "marketing/landing.html",
+        {
+            "lang": lang,
+            "t": t,
+            "is_rtl": lang == "ar",
+            "other_lang": other_lang,
+            "lang_switch_label": "العربية" if lang == "en" else "English",
+            "canonical_url": base_url if lang == "en" else f"{base_url}?lang=ar",
+            "hreflang_en_url": base_url,
+            "hreflang_ar_url": f"{base_url}?lang=ar",
+            "plans": plans,
+            "signup_url": custom_signup_url(request) or reverse("account_signup"),
+            "show_signup_link": bool(settings.CUSTOM_SIGNUP_URL) or signup_allowed(request),
+            "free_plan_answer": (
+                t["free_plan_yes"] if any(p.price_monthly == 0 for p in db_plans) else t["free_plan_no"]
+            ),
+        },
+    )
+    if request.GET.get("lang") in ("en", "ar"):
+        response.set_cookie("lang", lang, max_age=60 * 60 * 24 * 365, samesite="Lax")
+    return response
 
 
 @login_required

@@ -8,6 +8,15 @@
 	auto_https off
 }
 
+# Old domain (social.simahum.om / dev-social.simahum.om) stays attached in
+# Dokploy so Traefik keeps forwarding it here instead of 404ing, but every
+# request to it just gets redirected to the new APP_DOMAIN, path and query
+# preserved. When OLD_APP_DOMAIN is unset this matches nothing real, so the
+# block is inert rather than swallowing traffic meant for the main site.
+http://{$OLD_APP_DOMAIN:disabled-old-domain.invalid} {
+	redir https://{$APP_DOMAIN}{uri} permanent
+}
+
 # auto_https off alone does NOT move a real-looking hostname off port 443 —
 # it only drops the managed cert + the http->https redirect. The address
 # still has to be told explicitly to use plain HTTP (http://, or :80), or

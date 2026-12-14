@@ -1,0 +1,9 @@
+{% comment %}Params: delay, number, title, desc, last{% endcomment %}
+<div class="reveal reveal-delay-{{ delay }} relative text-center">
+    {% if not last %}<div class="step-line hidden sm:block"></div>{% endif %}
+    <div class="relative z-10 w-[4.5rem] h-[4.5rem] mx-auto rounded-2xl flex items-center justify-center font-display text-2xl font-bold text-white mb-5" style="background: var(--brand-600); box-shadow: 0 12px 24px -8px rgba(234,88,12,0.45);">
+        {{ number }}
+    </div>
+    <h3 class="text-base font-bold mb-2" style="color: var(--text-primary);">{{ title }}</h3>
+    <p class="text-sm leading-relaxed max-w-[15rem] mx-auto" style="color: var(--text-secondary);">{{ desc }}</p>
+</div>
