@@ -15,7 +15,7 @@
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="BrightBean Studio">
+    <meta property="og:site_name" content="SocialOman">
     <meta property="og:title" content="{{ t.meta.og_title }}">
     <meta property="og:description" content="{{ t.meta.og_description }}">
     <meta property="og:url" content="{{ canonical_url }}">
@@ -38,7 +38,7 @@
     {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "BrightBean Studio",
+        "name": "SocialOman",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
         "description": "{{ t.meta.jsonld_description|escapejs }}",
@@ -61,6 +61,27 @@
     </script>
 
     <style>
+        /* Self-hosted (CSP font-src is 'self' only, so fonts.gstatic.com can't be
+           used directly). Two subset files, same font-family — the browser loads
+           only the one it needs per glyph, so the Latin wordmark doesn't pull in
+           the Arabic file and vice versa. */
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-weight: 200 1000;
+            font-display: swap;
+            src: url("{% static 'fonts/cairo-arabic.woff2' %}") format('woff2');
+            unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+        }
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-weight: 200 1000;
+            font-display: swap;
+            src: url("{% static 'fonts/cairo-latin.woff2' %}") format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2122;
+        }
+
         :root { color-scheme: light; }
         html { scroll-behavior: smooth; }
         body {
@@ -69,8 +90,9 @@
             color: var(--text-primary);
             overflow-x: hidden;
         }
+        [dir="rtl"] body { font-family: 'Cairo', var(--font-body); }
         .font-display { font-family: var(--font-display); }
-        [dir="rtl"] .font-display { font-family: var(--font-body); }
+        [dir="rtl"] .font-display { font-family: 'Cairo', var(--font-body); }
 
         /* ---------- Scroll reveal ---------- */
         .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1); }
@@ -167,8 +189,8 @@
 <header class="sticky top-0 z-40 backdrop-blur border-b" style="background: rgba(247,246,242,0.82); border-color: var(--border);" x-data="{ mobileOpen: false }">
     <div class="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between">
         <a href="{% url 'dashboard' %}" class="flex items-center gap-2.5">
-            <img src="{% static 'img/brightbean-studio-logo.webp' %}" alt="BrightBean Studio" class="w-8 h-8 object-contain">
-            <span class="font-display text-[1.05rem] font-bold tracking-tight" style="color: var(--text-primary);">BrightBean <span style="color: var(--brand-600);">Studio</span></span>
+            <img src="{% static 'img/brightbean-studio-logo.webp' %}" alt="SocialOman" class="w-8 h-8 object-contain">
+            <span class="font-display text-[1.05rem] font-bold tracking-tight" style="color: var(--text-primary);">Social<span style="color: var(--brand-600);">Oman</span></span>
         </a>
 
         <nav class="hidden md:flex items-center gap-8 text-sm font-medium" style="color: var(--text-secondary);">
@@ -441,8 +463,8 @@
 <footer class="border-t py-12" style="border-color: var(--border);">
     <div class="max-w-6xl mx-auto px-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
         <div class="flex items-center gap-2.5">
-            <img src="{% static 'img/brightbean-studio-logo.webp' %}" alt="BrightBean Studio" class="w-6 h-6 object-contain">
-            <span class="font-display text-sm font-bold" style="color: var(--text-primary);">BrightBean Studio</span>
+            <img src="{% static 'img/brightbean-studio-logo.webp' %}" alt="SocialOman" class="w-6 h-6 object-contain">
+            <span class="font-display text-sm font-bold" style="color: var(--text-primary);">SocialOman</span>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium" style="color: var(--text-secondary);">
             <a href="{% url 'privacy_policy' %}" class="hover:text-[var(--brand-600)] transition-colors">{{ t.footer_privacy }}</a>
@@ -450,7 +472,7 @@
             <a href="{% url 'account_login' %}" class="hover:text-[var(--brand-600)] transition-colors">{{ t.footer_login }}</a>
             <a href="?lang={{ other_lang }}" class="hover:text-[var(--brand-600)] transition-colors">{{ lang_switch_label }}</a>
         </div>
-        <p class="text-xs" style="color: var(--text-secondary);">&copy; {% now "Y" %} BrightBean Studio. {{ t.footer_rights }}</p>
+        <p class="text-xs" style="color: var(--text-secondary);">&copy; {% now "Y" %} SocialOman. {{ t.footer_rights }}</p>
     </div>
 </footer>
 
