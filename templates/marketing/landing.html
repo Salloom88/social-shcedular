@@ -20,13 +20,13 @@
     <meta property="og:description" content="{{ t.meta.og_description }}">
     <meta property="og:url" content="{{ canonical_url }}">
     <meta property="og:locale" content="{% if lang == 'ar' %}ar_AR{% else %}en_US{% endif %}">
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/brightbean-studio-logo.webp' %}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/socialoman-logo.webp' %}">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ t.meta.twitter_title }}">
     <meta name="twitter:description" content="{{ t.meta.twitter_description }}">
-    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/brightbean-studio-logo.webp' %}">
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/socialoman-logo.webp' %}">
 
     <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
     <link rel="icon" type="image/svg+xml" href="{% static 'favicon/favicon.svg' %}">
@@ -189,7 +189,7 @@
 <header class="sticky top-0 z-40 backdrop-blur border-b" style="background: rgba(247,246,242,0.82); border-color: var(--border);" x-data="{ mobileOpen: false }">
     <div class="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between">
         <a href="{% url 'dashboard' %}" class="flex items-center gap-2.5">
-            <img src="{% static 'img/brightbean-studio-logo.webp' %}" alt="SocialOman" class="w-8 h-8 object-contain">
+            <img src="{% static 'img/socialoman-logo.webp' %}" alt="SocialOman" class="w-8 h-8 object-contain">
             <span class="font-display text-[1.05rem] font-bold tracking-tight" style="color: var(--text-primary);">Social<span style="color: var(--brand-600);">Oman</span></span>
         </a>
 
@@ -463,7 +463,7 @@
 <footer class="border-t py-12" style="border-color: var(--border);">
     <div class="max-w-6xl mx-auto px-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
         <div class="flex items-center gap-2.5">
-            <img src="{% static 'img/brightbean-studio-logo.webp' %}" alt="SocialOman" class="w-6 h-6 object-contain">
+            <img src="{% static 'img/socialoman-logo.webp' %}" alt="SocialOman" class="w-6 h-6 object-contain">
             <span class="font-display text-sm font-bold" style="color: var(--text-primary);">SocialOman</span>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium" style="color: var(--text-secondary);">

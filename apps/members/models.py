@@ -283,7 +283,7 @@ ORG_PERMISSION_KEYS = (
     ("manage_intelligence_billing", "Manage Intelligence subscription + billing"),
     ("use_intelligence", "Use Intelligence tools"),
     ("manage_api_keys", "Issue and revoke Agent API keys for any workspace in the org"),
-    ("manage_billing", "Manage Studio plan, payment method, and billing history (apps.billing)"),
+    ("manage_billing", "Manage SocialOman plan, payment method, and billing history (apps.billing)"),
 )
 
 
