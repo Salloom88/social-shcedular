@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://github.com/brightbeanxyz/brightbean-studio">
-    <img src=".github/assets/brightbean-studio-logo.webp" alt="BrightBean Studio" width="280">
+    <img src=".github/assets/brightbean-studio-logo.webp" alt="SocialOman" width="280">
   </a>
 </p>
 
@@ -21,9 +21,9 @@
 
 ---
 
-## About BrightBean Studio
+## About SocialOman
 
-BrightBean Studio is an open-source, self-hostable social media management platform built for creators, agencies and SMBs. It does what Sendible, SocialPilot, or ContentStudio do, with no aggregator middleman and no vendor lock-in. Plan, compose, schedule, approve, publish, and monitor content across Facebook, Instagram, LinkedIn, TikTok, YouTube, Pinterest, Threads, Bluesky, Google Business Profile, Mastodon, and DEV.to from a single multi-workspace dashboard.
+SocialOman is an open-source, self-hostable social media management platform built for creators, agencies and SMBs. It does what Sendible, SocialPilot, or ContentStudio do, with no aggregator middleman and no vendor lock-in. Plan, compose, schedule, approve, publish, and monitor content across Facebook, Instagram, LinkedIn, TikTok, YouTube, Pinterest, Threads, Bluesky, Google Business Profile, Mastodon, and DEV.to from a single multi-workspace dashboard.
 
 By default every org is unlimited, same as always. A deployment that wants to run this as a paid service for its own customers can turn on [configurable plans and subscriptions](#billing--subscriptions) — per-plan workspace/seat caps billed through Paymob, PayPal, Thawani, or manual bank transfer — from the platform admin panel, with no code changes.
 
@@ -87,7 +87,7 @@ A free hosted version is available at [brightbean.xyz/studio](https://brightbean
 
 ### Hosted Version
 
-A free hosted version of Brightbean Studio is available at [brightbean.xyz/studio](https://brightbean.xyz/studio/). It runs the same codebase as this repository, with no setup or maintenance required.
+A free hosted version of SocialOman is available at [brightbean.xyz/studio](https://brightbean.xyz/studio/). It runs the same codebase as this repository, with no setup or maintenance required.
 
 If you'd rather self-host, choose one of the options below.
 
@@ -359,7 +359,7 @@ What a visitor who may not sign up sees depends on `CUSTOM_SIGNUP_URL`:
   from `/accounts/signup/` and from the Google callback alike, before any
   account is created — and the login page's "Sign up" link points there too.
   In `invite` mode, visitors with a valid invitation still get the built-in
-  signup. Studio refuses to start if the URL points back at its own
+  signup. SocialOman refuses to start if the URL points back at its own
   `/accounts/signup/`, which would loop.
 
 Things to expect with a redirect: a new Google user goes through Google's
@@ -477,7 +477,7 @@ Facebook and Instagram share the same Meta app credentials. Threads runs on the 
    - **Callback URL:** `{APP_URL}/webhooks/facebook/` (the same endpoint — it handles both platforms)
    - Subscribe to the `comments`, `mentions`, and `messages` fields.
 
-   > `comments` and `mentions` belong to the **Instagram** object, not the Page — a Page accepts only its own fields (`feed`, `mention`, `messages`, …). Studio subscribes the Instagram *account* automatically on connect, but the object-level configuration here can only be done in the dashboard. Without it, Instagram comments arrive only via the 5-minute poll and mentions not at all.
+   > `comments` and `mentions` belong to the **Instagram** object, not the Page — a Page accepts only its own fields (`feed`, `mention`, `messages`, …). SocialOman subscribes the Instagram *account* automatically on connect, but the object-level configuration here can only be done in the dashboard. Without it, Instagram comments arrive only via the 5-minute poll and mentions not at all.
 6. Set the environment variables:
    ```
    PLATFORM_FACEBOOK_APP_ID=your-app-id
@@ -509,7 +509,7 @@ Facebook and Instagram share the same Meta app credentials. Threads runs on the 
 Both Instagram connectors receive DMs and supported incoming media in the unified
 inbox and send text replies. The Facebook Login connector uses the selected
 Page's token and ID for conversations and sending, while incoming webhook entries
-identify the Instagram account. Studio adds `messages` to that Page's existing
+identify the Instagram account. SocialOman adds `messages` to that Page's existing
 subscription without replacing Facebook feed/mention fields.
 
 For Facebook Login Instagram messaging, the login needs `instagram_manage_messages`
@@ -529,7 +529,7 @@ changing the code's scope list does not change Meta's configuration.
 
 For external customers, complete Meta App Review, the required Advanced Access,
 and business verification. Prepare a review recording showing login and account
-selection, a customer DM appearing in Studio, an incoming attachment, a text reply,
+selection, a customer DM appearing in SocialOman, an incoming attachment, a text reply,
 and receipt of that reply in Instagram. Configure the Instagram object's `messages`
 field and callback in the Meta dashboard; the Page subscription alone does not
 configure the app-level callback.
@@ -589,7 +589,7 @@ The Instagram (Direct) connector uses the **Instagram API with Instagram Login**
 
 ### LinkedIn
 
-Brightbean Studio supports two LinkedIn paths. Pick whichever your LinkedIn dev app can obtain - or both, on separate apps.
+SocialOman supports two LinkedIn paths. Pick whichever your LinkedIn dev app can obtain - or both, on separate apps.
 
 **Path A - Personal-only (any individual developer can do this):**
 
@@ -630,7 +630,7 @@ Brightbean Studio supports two LinkedIn paths. Pick whichever your LinkedIn dev 
    PLATFORM_LINKEDIN_COMPANY_CLIENT_SECRET=your-client-secret
    ```
 
-If you set only the Path B (Company) credentials, Brightbean Studio automatically reuses them for personal connections too - refresh tokens (365-day) and inbox both work. You only need Path A vars if you have a separate Personal-only app.
+If you set only the Path B (Company) credentials, SocialOman automatically reuses them for personal connections too - refresh tokens (365-day) and inbox both work. You only need Path A vars if you have a separate Personal-only app.
 
 > **Note:** "Sign In with LinkedIn using OpenID Connect" / "Share on LinkedIn" and "Community Management API" are **mutually exclusive** on a single LinkedIn app. You need separate apps for Path A and Path B.
 
@@ -728,19 +728,19 @@ No developer app registration needed. Users connect by entering their Bluesky ha
 
 1. Log in to [Bluesky](https://bsky.app/)
 2. Go to **Settings → Privacy and Security → App Passwords**
-3. Create a new app password and use it when connecting your account in Brightbean Studio
+3. Create a new app password and use it when connecting your account in SocialOman
 
 ### Mastodon
 
-No developer app registration needed. Brightbean Studio automatically registers an OAuth application on each Mastodon instance when a user connects their account. Users just need to enter their instance URL (e.g., `mastodon.social`).
+No developer app registration needed. SocialOman automatically registers an OAuth application on each Mastodon instance when a user connects their account. Users just need to enter their instance URL (e.g., `mastodon.social`).
 
 ### DEV.to
 
 No developer app registration needed. Users connect by entering a personal **API key**:
 
 1. Log in to [DEV.to](https://dev.to/) and open **[Settings → Extensions](https://dev.to/settings/extensions)**
-2. Under **DEV Community API Keys**, enter a description (e.g. `Brightbean`) and click **Generate API Key**
-3. Copy the generated key and paste it when connecting your account in Brightbean Studio
+2. Under **DEV Community API Keys**, enter a description (e.g. `SocialOman`) and click **Generate API Key**
+3. Copy the generated key and paste it when connecting your account in SocialOman
 
 Posts publish as DEV.to articles (title + Markdown body). The key can be revoked at any time from the same settings page.
 
@@ -812,7 +812,7 @@ It reports the token's granted scopes (a missing `pages_manage_engagement` is wh
 
 ## API & MCP for Agents
 
-BrightBean Studio ships a REST API and an MCP (Model Context Protocol) server so agents and scripts can read analytics, manage media, and create or schedule posts. Both share the same authentication, permission model, rate limits, and audit log. Pick whichever protocol fits your client.
+SocialOman ships a REST API and an MCP (Model Context Protocol) server so agents and scripts can read analytics, manage media, and create or schedule posts. Both share the same authentication, permission model, rate limits, and audit log. Pick whichever protocol fits your client.
 
 **Base URL:** `{APP_URL}/api/v1/` (e.g. `https://your-studio.example.com/api/v1/`)
 
@@ -824,7 +824,7 @@ Issue an API key from **Organization → API Keys**. Keys are workspace-scoped, 
 Authorization: Bearer bb_studio_...
 ```
 
-Also send a `User-Agent` header naming your client (e.g. `User-Agent: my-agent/1.0`). Cloudflare's Browser Integrity Check, which is on by default and fronts the hosted `studio.brightbean.xyz`, rejects Python's standard-library default (`Python-urllib/3.x`) with `403` and a plain-text `error code: 1010` body before the request reaches Studio. Any value of your own gets through; `requests`, `httpx`, curl, and Node clients already send one that does.
+Also send a `User-Agent` header naming your client (e.g. `User-Agent: my-agent/1.0`). Cloudflare's Browser Integrity Check, which is on by default and fronts the hosted `studio.brightbean.xyz`, rejects Python's standard-library default (`Python-urllib/3.x`) with `403` and a plain-text `error code: 1010` body before the request reaches SocialOman. Any value of your own gets through; `requests`, `httpx`, curl, and Node clients already send one that does.
 
 Permission keys: `create_posts`, `publish_directly`, `upload_media`, `view_analytics`, `use_inbox`, `reply_from_inbox`. Each endpoint requires the relevant permission; missing permissions return `403`.
 
@@ -840,7 +840,7 @@ Permission keys: `create_posts`, `publish_directly`, `upload_media`, `view_analy
 
 The hourly and daily caps count REST and MCP calls together (every JSON-RPC message, including `ping` and `tools/list`), over fixed UTC hours and UTC days. Calls refused with `429` don't count against them. Rate-limit responses (`429`) include a `tier` (`per_key_hourly`, `per_key_daily`, …) and `Retry-After`, `X-RateLimit-Limit`, and `X-RateLimit-Remaining` headers; for the hourly and daily caps `Retry-After` is the time until the window resets.
 
-Don't poll faster than the data changes. Studio syncs the inbox every 5 minutes and analytics every hour, so `GET /inbox/` more often than every 5 minutes, or analytics more often than hourly, returns the same data and spends your budget.
+Don't poll faster than the data changes. SocialOman syncs the inbox every 5 minutes and analytics every hour, so `GET /inbox/` more often than every 5 minutes, or analytics more often than hourly, returns the same data and spends your budget.
 
 ### REST Endpoints
 
@@ -899,18 +899,18 @@ The MCP server lives at `POST {APP_URL}/api/v1/mcp` and speaks JSON-RPC 2.0 over
 
 The server is at `{APP_URL}/api/v1/mcp` and supports two authentication modes — pick whichever your client uses.
 
-**Claude Desktop (and other native OAuth connectors).** In Claude Desktop open **Settings → Connectors → Add custom connector**, name it, and enter the server URL `{APP_URL}/api/v1/mcp`. Claude registers itself (Dynamic Client Registration) and opens a browser to log in to BrightBean Studio and approve access — **no API key required**. Any Studio user can connect; the connection acts with **their own** workspace permissions (read-only roles get the read tools, while posting/scheduling/uploading require the matching permission), operating on their last-active workspace. Requires Studio to be served over a public **https** URL.
+**Claude Desktop (and other native OAuth connectors).** In Claude Desktop open **Settings → Connectors → Add custom connector**, name it, and enter the server URL `{APP_URL}/api/v1/mcp`. Claude registers itself (Dynamic Client Registration) and opens a browser to log in to SocialOman and approve access — **no API key required**. Any SocialOman user can connect; the connection acts with **their own** workspace permissions (read-only roles get the read tools, while posting/scheduling/uploading require the matching permission), operating on their last-active workspace. Requires SocialOman to be served over a public **https** URL.
 
 **Claude Code, Cursor, custom agents (static API key).** Point the client at the same URL and send an API key as a Bearer token (`Authorization: Bearer bb_studio_...`). For Claude Code:
 
 ```bash
-claude mcp add --transport http brightbean {APP_URL}/api/v1/mcp \
+claude mcp add --transport http socialoman {APP_URL}/api/v1/mcp \
   --header "Authorization: Bearer bb_studio_..."
 ```
 
 ### Pre-built agent skill
 
-Don't want to wire up your own client? The companion [brightbean-studio-agent](https://github.com/brightbeanxyz/brightbean-studio-agent) repository hosts a holistic agent skill that drives BrightBean Studio end-to-end through the REST API and MCP tools documented above.
+Don't want to wire up your own client? The companion [brightbean-studio-agent](https://github.com/brightbeanxyz/brightbean-studio-agent) repository hosts a holistic agent skill that drives SocialOman end-to-end through the REST API and MCP tools documented above.
 
 ---
 

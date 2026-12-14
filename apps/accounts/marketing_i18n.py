@@ -24,7 +24,7 @@ MARKETING_STRINGS = {
     "en": {
         "dir": "ltr",
         "meta": {
-            "title": "BrightBean Studio — Social Media Scheduling, Approvals & Analytics for Teams",
+            "title": "SocialOman — Social Media Scheduling, Approvals & Analytics for Teams",
             "description": (
                 "Plan, draft, and approve social content once, then publish it across Instagram, "
                 "Facebook, LinkedIn, TikTok, YouTube and more — with a client approval portal and "
@@ -34,12 +34,12 @@ MARKETING_STRINGS = {
                 "social media scheduling, content calendar, client approval workflow, social media "
                 "management software, Instagram scheduler, LinkedIn scheduler, multi-platform publishing"
             ),
-            "og_title": "BrightBean Studio — Social Media Scheduling, Approvals & Analytics for Teams",
+            "og_title": "SocialOman — Social Media Scheduling, Approvals & Analytics for Teams",
             "og_description": (
                 "Plan, draft, and approve social content once, then publish it across Instagram, "
                 "Facebook, LinkedIn, TikTok, YouTube and more — all in one calm workspace."
             ),
-            "twitter_title": "BrightBean Studio — Social Media Scheduling, Approvals & Analytics",
+            "twitter_title": "SocialOman — Social Media Scheduling, Approvals & Analytics",
             "twitter_description": (
                 "One calm workspace to plan, approve, and publish social content across every "
                 "platform your audience uses."
@@ -67,7 +67,7 @@ MARKETING_STRINGS = {
             "title_line2": "Publish everywhere.",
             "title_line3": "Approve with confidence.",
             "subhead": (
-                "BrightBean Studio brings your content calendar, AI-assisted drafting, client "
+                "SocialOman brings your content calendar, AI-assisted drafting, client "
                 "approvals, and cross-platform analytics into one calm workspace — so nothing "
                 "ships without a sign-off, and nothing slips through the cracks."
             ),
@@ -88,7 +88,7 @@ MARKETING_STRINGS = {
         "platforms_eyebrow": "Publish everywhere your audience is",
         "features_eyebrow": "Everything in one workspace",
         "features_title": "Replace five tools with one calm workspace",
-        "features_subhead": "From the first draft to the published post, every step lives in BrightBean Studio.",
+        "features_subhead": "From the first draft to the published post, every step lives in SocialOman.",
         "features": [
             {"delay": "1", "icon": "calendar", "title": "Visual content calendar", "desc": "Drag, drop, and schedule weeks of posts at a glance, across every connected channel — in one unified view."},
             {"delay": "2", "icon": "sparkle", "title": "AI-assisted composer", "desc": "Draft captions, repurpose long-form content into platform-native posts, and get AI help without losing your brand voice."},
@@ -129,7 +129,7 @@ MARKETING_STRINGS = {
             {"q": "Is there a free plan?", "a": None},
             {"q": "Can multiple team members work in the same workspace?", "a": "Yes — invite your team with role-based access, and manage as many workspaces as your plan allows from one account."},
         ],
-        "free_plan_yes": "Yes — our free plan is a great way to try BrightBean Studio with your team before you upgrade.",
+        "free_plan_yes": "Yes — our free plan is a great way to try SocialOman with your team before you upgrade.",
         "free_plan_no": "Pricing above shows every available plan — pick the one that fits your team, and change it anytime.",
         "final_cta_title": "Ready to bring order to your content calendar?",
         "final_cta_subhead": "Connect your platforms, invite your team, and publish your first approved post today.",
@@ -141,7 +141,7 @@ MARKETING_STRINGS = {
     "ar": {
         "dir": "rtl",
         "meta": {
-            "title": "BrightBean Studio — جدولة منشورات التواصل الاجتماعي والموافقات والتحليلات للفرق",
+            "title": "SocialOman — جدولة منشورات التواصل الاجتماعي والموافقات والتحليلات للفرق",
             "description": (
                 "خطّط واكتب واعتمد محتوى التواصل الاجتماعي مرة واحدة، ثم انشره عبر إنستغرام وفيسبوك "
                 "ولينكدإن وتيك توك ويوتيوب والمزيد — مع بوابة موافقة العملاء وتحليلات موحّدة، كل ذلك "
@@ -151,12 +151,12 @@ MARKETING_STRINGS = {
                 "جدولة التواصل الاجتماعي، تقويم المحتوى، سير عمل موافقة العملاء، برنامج إدارة "
                 "التواصل الاجتماعي، جدولة إنستغرام، جدولة لينكدإن، نشر متعدد المنصات"
             ),
-            "og_title": "BrightBean Studio — جدولة منشورات التواصل الاجتماعي والموافقات والتحليلات",
+            "og_title": "SocialOman — جدولة منشورات التواصل الاجتماعي والموافقات والتحليلات",
             "og_description": (
                 "خطّط واكتب واعتمد محتوى التواصل الاجتماعي مرة واحدة، ثم انشره عبر إنستغرام وفيسبوك "
                 "ولينكدإن وتيك توك ويوتيوب والمزيد — كل ذلك في مساحة عمل واحدة هادئة."
             ),
-            "twitter_title": "BrightBean Studio — جدولة ومتابعة محتوى التواصل الاجتماعي",
+            "twitter_title": "SocialOman — جدولة ومتابعة محتوى التواصل الاجتماعي",
             "twitter_description": "مساحة عمل واحدة هادئة للتخطيط والاعتماد والنشر عبر كل منصة يستخدمها جمهورك.",
             "jsonld_description": (
                 "منصة جدولة محتوى التواصل الاجتماعي مع تقويم محتوى مرئي، وكتابة بمساعدة الذكاء "
@@ -181,7 +181,7 @@ MARKETING_STRINGS = {
             "title_line2": "انشر في كل مكان.",
             "title_line3": "اعتمد بثقة.",
             "subhead": (
-                "يجمع BrightBean Studio تقويم المحتوى، والكتابة بمساعدة الذكاء الاصطناعي، وموافقات "
+                "يجمع SocialOman تقويم المحتوى، والكتابة بمساعدة الذكاء الاصطناعي، وموافقات "
                 "العملاء، وتحليلات متعددة المنصات في مساحة عمل واحدة هادئة — بحيث لا يُنشر شيء دون "
                 "موافقة، ولا يفوتك شيء."
             ),
@@ -202,7 +202,7 @@ MARKETING_STRINGS = {
         "platforms_eyebrow": "انشر أينما يتواجد جمهورك",
         "features_eyebrow": "كل شيء في مساحة عمل واحدة",
         "features_title": "استبدل خمس أدوات بمساحة عمل هادئة واحدة",
-        "features_subhead": "من أول مسودة حتى النشر، كل خطوة تعيش داخل BrightBean Studio.",
+        "features_subhead": "من أول مسودة حتى النشر، كل خطوة تعيش داخل SocialOman.",
         "features": [
             {"delay": "1", "icon": "calendar", "title": "تقويم محتوى مرئي", "desc": "اسحب وأفلت وجدوِل أسابيع من المنشورات بنظرة واحدة، عبر كل قناة متصلة — في عرض موحّد."},
             {"delay": "2", "icon": "sparkle", "title": "محرر مدعوم بالذكاء الاصطناعي", "desc": "اكتب التسميات التوضيحية، وحوّل المحتوى الطويل إلى منشورات مخصصة لكل منصة، دون فقدان صوت علامتك التجارية."},
@@ -243,7 +243,7 @@ MARKETING_STRINGS = {
             {"q": "هل توجد خطة مجانية؟", "a": None},
             {"q": "هل يمكن لعدة أعضاء من الفريق العمل في نفس مساحة العمل؟", "a": "نعم — ادعُ فريقك بصلاحيات حسب الدور، وأدر أكبر عدد من مساحات العمل تسمح به خطتك من حساب واحد."},
         ],
-        "free_plan_yes": "نعم — خطتنا المجانية طريقة رائعة لتجربة BrightBean Studio مع فريقك قبل الترقية.",
+        "free_plan_yes": "نعم — خطتنا المجانية طريقة رائعة لتجربة SocialOman مع فريقك قبل الترقية.",
         "free_plan_no": "الأسعار أعلاه تعرض كل الخطط المتاحة — اختر ما يناسب فريقك، وغيّرها في أي وقت.",
         "final_cta_title": "هل أنت مستعد لتنظيم تقويم المحتوى الخاص بك؟",
         "final_cta_subhead": "اربط منصاتك، وادعُ فريقك، وانشر أول منشور معتمد اليوم.",
