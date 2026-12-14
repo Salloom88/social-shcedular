@@ -1,3 +1,5 @@
+import logging
+
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.core.exceptions import ImmediateHttpResponse
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
@@ -9,6 +11,8 @@ from django.shortcuts import redirect, render
 from apps.accounts.models import OAuthConnection
 from apps.accounts.signup_links import custom_signup_url, mark_invite_lapsed, signup_allowed
 from apps.common.mail import transactional
+
+logger = logging.getLogger(__name__)
 
 
 def _signup_refused_response(request):
@@ -117,6 +121,21 @@ class AccountAdapter(DefaultAccountAdapter):
 
 class SocialAccountAdapter(DefaultSocialAccountAdapter):
     """Custom adapter that syncs Google social logins to OAuthConnection."""
+
+    def on_authentication_error(self, request, provider, error=None, exception=None, extra_context=None):
+        # allauth's own OAuth2CallbackView catches this exception and renders
+        # a generic "Third-Party Login Failure" page without ever logging it
+        # anywhere, so the real cause is otherwise invisible in production.
+        logger.exception(
+            "Social login authentication error (provider=%s, error=%s): %r",
+            getattr(provider, "id", provider),
+            error,
+            exception,
+            exc_info=exception,
+        )
+        return super().on_authentication_error(
+            request, provider, error=error, exception=exception, extra_context=extra_context
+        )
 
     def populate_user(self, request, sociallogin, data):
         """Set user.name from Google profile (custom User model has 'name', not first/last)."""
