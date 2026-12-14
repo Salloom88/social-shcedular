@@ -1,0 +1,477 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ t.dir }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ t.meta.title }}</title>
+    <meta name="description" content="{{ t.meta.description }}">
+    <meta name="keywords" content="{{ t.meta.keywords }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="alternate" hreflang="en" href="{{ hreflang_en_url }}">
+    <link rel="alternate" hreflang="ar" href="{{ hreflang_ar_url }}">
+    <link rel="alternate" hreflang="x-default" href="{{ hreflang_en_url }}">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BrightBean Studio">
+    <meta property="og:title" content="{{ t.meta.og_title }}">
+    <meta property="og:description" content="{{ t.meta.og_description }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:locale" content="{% if lang == 'ar' %}ar_AR{% else %}en_US{% endif %}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/brightbean-studio-logo.webp' %}">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ t.meta.twitter_title }}">
+    <meta name="twitter:description" content="{{ t.meta.twitter_description }}">
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/brightbean-studio-logo.webp' %}">
+
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon/favicon.svg' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'favicon/apple-touch-icon.png' %}">
+    <link rel="manifest" href="{% static 'favicon/site.webmanifest' %}">
+    <link rel="stylesheet" href="{% static 'css/dist/styles.css' %}">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "BrightBean Studio",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": "{{ t.meta.jsonld_description|escapejs }}",
+        "url": "{{ request.scheme }}://{{ request.get_host }}/",
+        {% if plans %}
+        "offers": [
+            {% for plan in plans %}
+            {
+                "@type": "Offer",
+                "name": "{{ plan.name|escapejs }}",
+                "price": "{{ plan.monthly_price }}",
+                "priceCurrency": "{{ plan.currency|escapejs }}",
+                "category": "subscription"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ],
+        {% endif %}
+        "featureList": "{{ t.meta.jsonld_feature_list|escapejs }}"
+    }
+    </script>
+
+    <style>
+        :root { color-scheme: light; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-body);
+            background: var(--surface-page);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        .font-display { font-family: var(--font-display); }
+        [dir="rtl"] .font-display { font-family: var(--font-body); }
+
+        /* ---------- Scroll reveal ---------- */
+        .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1); }
+        .reveal.is-visible { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1.is-visible { transition-delay: .08s; }
+        .reveal-delay-2.is-visible { transition-delay: .16s; }
+        .reveal-delay-3.is-visible { transition-delay: .24s; }
+        .reveal-delay-4.is-visible { transition-delay: .32s; }
+        .reveal-delay-5.is-visible { transition-delay: .40s; }
+
+        /* ---------- Hero ---------- */
+        .hero-glow {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(70px);
+            opacity: 0.45;
+            z-index: 0;
+        }
+        @keyframes float-a {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(18px, -26px) scale(1.06); }
+        }
+        @keyframes float-b {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-22px, 20px) scale(1.08); }
+        }
+        .float-a { animation: float-a 11s ease-in-out infinite; }
+        .float-b { animation: float-b 13s ease-in-out infinite; }
+
+        @keyframes card-rise {
+            0% { opacity: 0; transform: translateY(40px) rotate(-2deg); }
+            100% { opacity: 1; transform: translateY(0) rotate(-2deg); }
+        }
+        @keyframes card-rise-2 {
+            0% { opacity: 0; transform: translateY(40px) rotate(2deg); }
+            100% { opacity: 1; transform: translateY(0) rotate(2deg); }
+        }
+        .hero-card-1 { animation: card-rise 0.9s cubic-bezier(.22,1,.36,1) 0.15s both; }
+        .hero-card-2 { animation: card-rise-2 0.9s cubic-bezier(.22,1,.36,1) 0.35s both; }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        .pulse-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+
+        /* ---------- Marquee ---------- */
+        .marquee-track {
+            display: flex;
+            gap: 2.5rem;
+            width: max-content;
+            animation: marquee 32s linear infinite;
+        }
+        .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+        @keyframes marquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+        @keyframes marquee-rtl {
+            from { transform: translateX(0); }
+            to { transform: translateX(50%); }
+        }
+        [dir="rtl"] .marquee-track { animation-name: marquee-rtl; }
+
+        /* ---------- Feature cards ---------- */
+        .feature-card { transition: transform 0.35s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease, border-color 0.35s ease; }
+        .feature-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -16px rgba(124, 45, 18, 0.18); border-color: var(--brand-300); }
+        .feature-icon { transition: transform 0.35s cubic-bezier(.22,1,.36,1); }
+        .feature-card:hover .feature-icon { transform: scale(1.1) rotate(-4deg); }
+
+        /* ---------- Pricing ---------- */
+        .plan-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .plan-card:hover { transform: translateY(-4px); }
+        .plan-card.is-highlighted { box-shadow: 0 24px 48px -20px rgba(124, 45, 18, 0.28); }
+
+        /* ---------- How it works connector ---------- */
+        .step-line {
+            position: absolute;
+            top: 2.25rem;
+            inset-inline-start: calc(50% + 2.25rem);
+            inset-inline-end: calc(-50% + 2.25rem);
+            height: 2px;
+            background: repeating-linear-gradient(to right, var(--brand-300) 0 8px, transparent 8px 16px);
+        }
+
+        /* ---------- FAQ ---------- */
+        .faq-chevron { transition: transform 0.3s ease; }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="antialiased">
+
+<!-- ============ HEADER ============ -->
+<header class="sticky top-0 z-40 backdrop-blur border-b" style="background: rgba(247,246,242,0.82); border-color: var(--border);" x-data="{ mobileOpen: false }">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between">
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-2.5">
+            <img src="{% static 'img/brightbean-studio-logo.webp' %}" alt="BrightBean Studio" class="w-8 h-8 object-contain">
+            <span class="font-display text-[1.05rem] font-bold tracking-tight" style="color: var(--text-primary);">BrightBean <span style="color: var(--brand-600);">Studio</span></span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium" style="color: var(--text-secondary);">
+            <a href="#features" class="hover:text-[var(--brand-600)] transition-colors">{{ t.nav.features }}</a>
+            <a href="#platforms" class="hover:text-[var(--brand-600)] transition-colors">{{ t.nav.platforms }}</a>
+            <a href="#pricing" class="hover:text-[var(--brand-600)] transition-colors">{{ t.nav.pricing }}</a>
+            <a href="#faq" class="hover:text-[var(--brand-600)] transition-colors">{{ t.nav.faq }}</a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-3">
+            <a href="?lang={{ other_lang }}" class="text-sm font-medium px-3 py-2 rounded-lg transition-colors" style="color: var(--text-secondary);">{{ lang_switch_label }}</a>
+            <a href="{% url 'account_login' %}" class="text-sm font-semibold px-4 py-2 rounded-lg transition-colors" style="color: var(--text-primary);">{{ t.nav.login }}</a>
+            {% if show_signup_link %}
+            <a href="{{ signup_url }}" class="text-sm font-semibold px-4 py-2 rounded-lg text-white transition-transform hover:-translate-y-0.5" style="background: var(--brand-600); box-shadow: 0 8px 20px -6px rgba(234,88,12,0.55);">{{ t.nav.start_free }}</a>
+            {% endif %}
+        </div>
+
+        <button @click="mobileOpen = !mobileOpen" class="md:hidden w-9 h-9 flex items-center justify-center rounded-lg" style="color: var(--text-primary);" aria-label="Toggle menu">
+            <svg x-show="!mobileOpen" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg x-show="mobileOpen" x-cloak width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </div>
+
+    <div x-show="mobileOpen" x-cloak x-transition class="md:hidden border-t px-5 py-4 space-y-3" style="border-color: var(--border); background: var(--surface-0);">
+        <a href="#features" @click="mobileOpen=false" class="block text-sm font-medium" style="color: var(--text-secondary);">{{ t.nav.features }}</a>
+        <a href="#platforms" @click="mobileOpen=false" class="block text-sm font-medium" style="color: var(--text-secondary);">{{ t.nav.platforms }}</a>
+        <a href="#pricing" @click="mobileOpen=false" class="block text-sm font-medium" style="color: var(--text-secondary);">{{ t.nav.pricing }}</a>
+        <a href="#faq" @click="mobileOpen=false" class="block text-sm font-medium" style="color: var(--text-secondary);">{{ t.nav.faq }}</a>
+        <a href="?lang={{ other_lang }}" class="block text-sm font-medium" style="color: var(--text-secondary);">{{ lang_switch_label }}</a>
+        <div class="pt-3 flex flex-col gap-2 border-t" style="border-color: var(--border);">
+            <a href="{% url 'account_login' %}" class="text-sm font-semibold px-4 py-2.5 rounded-lg text-center" style="color: var(--text-primary); background: var(--surface-2);">{{ t.nav.login }}</a>
+            {% if show_signup_link %}
+            <a href="{{ signup_url }}" class="text-sm font-semibold px-4 py-2.5 rounded-lg text-center text-white" style="background: var(--brand-600);">{{ t.nav.start_free }}</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="relative overflow-hidden pt-16 pb-24 sm:pt-24 sm:pb-32">
+    <div class="hero-glow float-a w-[32rem] h-[32rem] -top-32 -start-40" style="background: var(--brand-300);"></div>
+    <div class="hero-glow float-b w-[26rem] h-[26rem] top-10 end-[-10rem]" style="background: var(--brand-green-200);"></div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-6 grid lg:grid-cols-2 gap-14 items-center">
+        <div>
+            <div class="reveal inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-6" style="background: var(--brand-50); color: var(--brand-700); border: 1px solid var(--brand-200);">
+                <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background: var(--brand-600);"></span>
+                {{ t.hero.eyebrow }}
+            </div>
+
+            <h1 class="reveal reveal-delay-1 font-display text-[2.5rem] sm:text-5xl lg:text-[3.2rem] font-bold leading-[1.08] tracking-tight" style="color: var(--text-primary);">
+                {{ t.hero.title_line1 }}<br>
+                {{ t.hero.title_line2 }}<br>
+                <span style="color: var(--brand-600);">{{ t.hero.title_line3 }}</span>
+            </h1>
+
+            <p class="reveal reveal-delay-2 mt-6 text-lg leading-relaxed max-w-xl" style="color: var(--text-secondary);">
+                {{ t.hero.subhead }}
+            </p>
+
+            <div class="reveal reveal-delay-3 mt-8 flex flex-wrap items-center gap-4">
+                {% if show_signup_link %}
+                <a href="{{ signup_url }}" class="inline-flex items-center gap-2 text-sm font-semibold px-6 py-3.5 rounded-xl text-white transition-transform hover:-translate-y-0.5" style="background: var(--brand-600); box-shadow: 0 12px 28px -8px rgba(234,88,12,0.55);">
+                    {{ t.hero.cta_start }}
+                    <svg class="rtl:-scale-x-100" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                {% endif %}
+                <a href="#pricing" class="inline-flex items-center gap-2 text-sm font-semibold px-6 py-3.5 rounded-xl transition-colors" style="color: var(--text-primary); background: var(--surface-0); border: 1px solid var(--border);">
+                    {{ t.hero.cta_pricing }}
+                </a>
+            </div>
+
+            <div class="reveal reveal-delay-4 mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium" style="color: var(--text-secondary);">
+                <span class="inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-green-600)" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> {{ t.hero.trust_1 }}</span>
+                <span class="inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-green-600)" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> {{ t.hero.trust_2 }}</span>
+                <span class="inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-green-600)" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> {{ t.hero.trust_3 }}</span>
+            </div>
+        </div>
+
+        <!-- Hero visual: mock composer/calendar cards -->
+        <div class="relative h-[26rem] sm:h-[30rem] hidden sm:block">
+            <div class="hero-card-1 absolute top-2 start-2 sm:start-6 w-[19rem] rounded-2xl p-5" style="background: var(--surface-0); border: 1px solid var(--border); box-shadow: 0 30px 60px -20px rgba(28,25,23,0.18);">
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold" style="background: var(--brand-500);">BB</div>
+                    <div>
+                        <div class="text-[13px] font-semibold" style="color: var(--text-primary);">{{ t.hero.card1_title }}</div>
+                        <div class="text-[11px]" style="color: var(--text-secondary);">{{ t.hero.card1_subtitle }}</div>
+                    </div>
+                    <span class="ms-auto text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--brand-green-100); color: var(--brand-green-600);">{{ t.hero.card1_badge }}</span>
+                </div>
+                <div class="space-y-2.5">
+                    <div class="flex items-center gap-2.5 p-2 rounded-lg" style="background: var(--surface-1);">
+                        <div class="w-7 h-7 rounded-md" style="background: var(--brand-200);"></div>
+                        <div class="flex-1"><div class="h-2 w-28 rounded-full mb-1.5" style="background: var(--neutral-300,#d6d3d1);"></div><div class="h-2 w-16 rounded-full" style="background: var(--neutral-200,#e7e5e4);"></div></div>
+                        <span class="text-[10px] font-semibold" style="color: var(--brand-green-600);">{{ t.hero.card1_approved }}</span>
+                    </div>
+                    <div class="flex items-center gap-2.5 p-2 rounded-lg" style="background: var(--surface-1);">
+                        <div class="w-7 h-7 rounded-md" style="background: var(--brand-green-200);"></div>
+                        <div class="flex-1"><div class="h-2 w-24 rounded-full mb-1.5" style="background: var(--neutral-300,#d6d3d1);"></div><div class="h-2 w-20 rounded-full" style="background: var(--neutral-200,#e7e5e4);"></div></div>
+                        <span class="text-[10px] font-semibold" style="color: var(--brand-600);">{{ t.hero.card1_in_review }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-card-2 absolute bottom-4 end-0 sm:end-4 w-[16rem] rounded-2xl p-5" style="background: var(--surface-0); border: 1px solid var(--border); box-shadow: 0 30px 60px -20px rgba(28,25,23,0.18);">
+                <div class="text-[11px] font-semibold mb-3 uppercase tracking-wide" style="color: var(--text-secondary);">{{ t.hero.card2_title }}</div>
+                <div class="flex items-end gap-1.5 h-20">
+                    <div class="flex-1 rounded-t-md" style="height: 45%; background: var(--brand-200);"></div>
+                    <div class="flex-1 rounded-t-md" style="height: 65%; background: var(--brand-300);"></div>
+                    <div class="flex-1 rounded-t-md" style="height: 40%; background: var(--brand-200);"></div>
+                    <div class="flex-1 rounded-t-md" style="height: 85%; background: var(--brand-500);"></div>
+                    <div class="flex-1 rounded-t-md" style="height: 60%; background: var(--brand-300);"></div>
+                    <div class="flex-1 rounded-t-md" style="height: 95%; background: var(--brand-600);"></div>
+                </div>
+                <div class="mt-3 text-[13px] font-bold" style="color: var(--text-primary);">{{ t.hero.card2_change }} <span class="text-[11px] font-medium" style="color: var(--brand-green-600);">{{ t.hero.card2_vs }}</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ PLATFORMS MARQUEE ============ -->
+<section id="platforms" class="py-10 border-y" style="border-color: var(--border); background: var(--surface-0);">
+    <p class="reveal text-center text-xs font-semibold uppercase tracking-widest mb-6" style="color: var(--text-secondary);">{{ t.platforms_eyebrow }}</p>
+    <div class="marquee-wrap overflow-hidden">
+        <div class="marquee-track">
+            {% include "marketing/_platform_badges.html" %}
+            {% include "marketing/_platform_badges.html" %}
+        </div>
+    </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section id="features" class="py-24 sm:py-32 max-w-6xl mx-auto px-5 sm:px-6">
+    <div class="max-w-2xl mx-auto text-center mb-16">
+        <p class="reveal text-xs font-semibold uppercase tracking-widest mb-3" style="color: var(--brand-600);">{{ t.features_eyebrow }}</p>
+        <h2 class="reveal reveal-delay-1 font-display text-3xl sm:text-4xl font-bold tracking-tight" style="color: var(--text-primary);">{{ t.features_title }}</h2>
+        <p class="reveal reveal-delay-2 mt-4 text-base" style="color: var(--text-secondary);">{{ t.features_subhead }}</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% for f in t.features %}
+        {% include "marketing/_feature_card.html" with delay=f.delay icon=f.icon title=f.title desc=f.desc %}
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="py-20 sm:py-28" style="background: var(--surface-0); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="max-w-5xl mx-auto px-5 sm:px-6">
+        <div class="max-w-xl mx-auto text-center mb-16">
+            <p class="reveal text-xs font-semibold uppercase tracking-widest mb-3" style="color: var(--brand-600);">{{ t.how_it_works_eyebrow }}</p>
+            <h2 class="reveal reveal-delay-1 font-display text-3xl sm:text-4xl font-bold tracking-tight" style="color: var(--text-primary);">{{ t.how_it_works_title }}</h2>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-10 sm:gap-6 relative">
+            {% for s in t.steps %}
+            {% include "marketing/_step.html" with delay=s.delay number=s.number title=s.title desc=s.desc last=s.last %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section id="pricing" class="py-24 sm:py-32 max-w-6xl mx-auto px-5 sm:px-6" x-data="{ yearly: false }">
+    <div class="max-w-2xl mx-auto text-center mb-12">
+        <p class="reveal text-xs font-semibold uppercase tracking-widest mb-3" style="color: var(--brand-600);">{{ t.pricing_eyebrow }}</p>
+        <h2 class="reveal reveal-delay-1 font-display text-3xl sm:text-4xl font-bold tracking-tight" style="color: var(--text-primary);">{{ t.pricing_title }}</h2>
+        <p class="reveal reveal-delay-2 mt-4 text-base" style="color: var(--text-secondary);">{{ t.pricing_subhead }}</p>
+
+        {% if plans %}
+        <div class="reveal reveal-delay-3 mt-8 inline-flex items-center gap-3 p-1 rounded-full" style="background: var(--surface-2);">
+            <button @click="yearly = false" :class="!yearly ? 'text-white' : ''" :style="!yearly ? 'background: var(--brand-600)' : 'color: var(--text-secondary)'" class="text-sm font-semibold px-4 py-2 rounded-full transition-colors">{{ t.monthly }}</button>
+            <button @click="yearly = true" :class="yearly ? 'text-white' : ''" :style="yearly ? 'background: var(--brand-600)' : 'color: var(--text-secondary)'" class="text-sm font-semibold px-4 py-2 rounded-full transition-colors">{{ t.yearly }}</button>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if plans %}
+    <div class="grid sm:grid-cols-2 {% if plans|length == 1 %}lg:grid-cols-1{% elif plans|length == 2 %}lg:grid-cols-2{% elif plans|length == 3 %}lg:grid-cols-3{% else %}lg:grid-cols-4{% endif %} gap-6 items-stretch" style="max-width: {{ plans|length|default:3 }}0rem; margin: 0 auto;">
+        {% for plan in plans %}
+        <div class="reveal reveal-delay-{{ forloop.counter }} plan-card relative rounded-2xl p-7 flex flex-col {% if plan.is_highlighted %}is-highlighted{% endif %}" style="background: var(--surface-0); border: {% if plan.is_highlighted %}2px solid var(--brand-500);{% else %}1px solid var(--border);{% endif %}">
+            {% if plan.is_highlighted %}
+            <span class="absolute -top-3 left-1/2 -translate-x-1/2 text-[11px] font-bold uppercase tracking-wide px-3 py-1 rounded-full text-white" style="background: var(--brand-600);">{{ t.most_popular }}</span>
+            {% endif %}
+            <h3 class="font-display text-xl font-bold" style="color: var(--text-primary);">{{ plan.name }}</h3>
+            <p class="mt-1.5 text-sm min-h-[2.5rem]" style="color: var(--text-secondary);">{{ plan.description }}</p>
+
+            <div class="mt-5 flex items-baseline gap-1">
+                <span class="text-3xl font-bold font-display" style="color: var(--text-primary);" x-text="yearly ? '{{ plan.currency_symbol }} {{ plan.yearly_price }}' : '{{ plan.currency_symbol }} {{ plan.monthly_price }}'"></span>
+                <span class="text-sm font-medium" style="color: var(--text-secondary);" x-text="yearly ? '{{ t.per_year }}' : '{{ t.per_month }}'"></span>
+            </div>
+
+            <ul class="mt-6 space-y-3 text-sm flex-1" style="color: var(--text-secondary);">
+                <li class="flex items-start gap-2.5">
+                    <svg class="mt-0.5 flex-shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-green-600)" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    {{ plan.workspaces_label }}
+                </li>
+                <li class="flex items-start gap-2.5">
+                    <svg class="mt-0.5 flex-shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-green-600)" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    {{ plan.members_label }}
+                </li>
+                <li class="flex items-start gap-2.5">
+                    <svg class="mt-0.5 flex-shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-green-600)" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    {{ t.plan_feature_portal }}
+                </li>
+                <li class="flex items-start gap-2.5">
+                    <svg class="mt-0.5 flex-shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-green-600)" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    {{ t.plan_feature_platforms }}
+                </li>
+            </ul>
+
+            {% if show_signup_link %}
+            <a href="{{ signup_url }}" class="mt-7 block text-center text-sm font-semibold px-5 py-3 rounded-xl transition-transform hover:-translate-y-0.5 {% if plan.is_highlighted %}text-white{% endif %}" style="{% if plan.is_highlighted %}background: var(--brand-600); box-shadow: 0 10px 24px -8px rgba(234,88,12,0.5);{% else %}background: var(--surface-2); color: var(--text-primary);{% endif %}">{{ t.get_started }}</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="mt-7 block text-center text-sm font-semibold px-5 py-3 rounded-xl" style="background: var(--surface-2); color: var(--text-primary);">{{ t.log_in }}</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="reveal max-w-md mx-auto text-center rounded-2xl p-10" style="background: var(--surface-0); border: 1px solid var(--border);">
+        <p class="text-base" style="color: var(--text-secondary);">{{ t.pricing_empty }}</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="py-24 sm:py-32" style="background: var(--surface-0); border-top: 1px solid var(--border);">
+    <div class="max-w-2xl mx-auto px-5 sm:px-6">
+        <div class="text-center mb-14">
+            <p class="reveal text-xs font-semibold uppercase tracking-widest mb-3" style="color: var(--brand-600);">{{ t.faq_eyebrow }}</p>
+            <h2 class="reveal reveal-delay-1 font-display text-3xl sm:text-4xl font-bold tracking-tight" style="color: var(--text-primary);">{{ t.faq_title }}</h2>
+        </div>
+
+        <div class="space-y-3" x-data="{ open: 0 }">
+            {% for item in t.faq %}
+            {% if forloop.counter == 4 %}
+            {% include "marketing/_faq_item.html" with index=forloop.counter q=item.q a=free_plan_answer %}
+            {% else %}
+            {% include "marketing/_faq_item.html" with index=forloop.counter q=item.q a=item.a %}
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="py-20 sm:py-28 px-5 sm:px-6">
+    <div class="reveal max-w-4xl mx-auto rounded-3xl p-12 sm:p-16 text-center relative overflow-hidden" style="background: var(--brand-600);">
+        <div class="hero-glow float-a w-72 h-72 -top-20 -start-20" style="background: var(--brand-400); opacity: 0.4;"></div>
+        <div class="hero-glow float-b w-72 h-72 -bottom-20 -end-10" style="background: var(--brand-green-500); opacity: 0.3;"></div>
+        <div class="relative z-10">
+            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">{{ t.final_cta_title }}</h2>
+            <p class="mt-4 text-base text-white/85 max-w-xl mx-auto">{{ t.final_cta_subhead }}</p>
+            {% if show_signup_link %}
+            <a href="{{ signup_url }}" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold px-7 py-3.5 rounded-xl transition-transform hover:-translate-y-0.5" style="background: white; color: var(--brand-700);">
+                {{ t.hero.cta_start }}
+                <svg class="rtl:-scale-x-100" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold px-7 py-3.5 rounded-xl" style="background: white; color: var(--brand-700);">{{ t.log_in }}</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="border-t py-12" style="border-color: var(--border);">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-2.5">
+            <img src="{% static 'img/brightbean-studio-logo.webp' %}" alt="BrightBean Studio" class="w-6 h-6 object-contain">
+            <span class="font-display text-sm font-bold" style="color: var(--text-primary);">BrightBean Studio</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium" style="color: var(--text-secondary);">
+            <a href="{% url 'privacy_policy' %}" class="hover:text-[var(--brand-600)] transition-colors">{{ t.footer_privacy }}</a>
+            <a href="{% url 'terms_of_service' %}" class="hover:text-[var(--brand-600)] transition-colors">{{ t.footer_terms }}</a>
+            <a href="{% url 'account_login' %}" class="hover:text-[var(--brand-600)] transition-colors">{{ t.footer_login }}</a>
+            <a href="?lang={{ other_lang }}" class="hover:text-[var(--brand-600)] transition-colors">{{ lang_switch_label }}</a>
+        </div>
+        <p class="text-xs" style="color: var(--text-secondary);">&copy; {% now "Y" %} BrightBean Studio. {{ t.footer_rights }}</p>
+    </div>
+</footer>
+
+<script src="{% static 'js/alpine.min.js' %}" defer nonce="{{ request.csp_nonce }}"></script>
+<script nonce="{{ request.csp_nonce }}">
+    (function () {
+        var els = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window) || els.length === 0) {
+            els.forEach(function (el) { el.classList.add('is-visible'); });
+            return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        els.forEach(function (el) { io.observe(el); });
+    })();
+</script>
+</body>
+</html>

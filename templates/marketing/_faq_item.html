@@ -1,0 +1,10 @@
+{% comment %}Params: index, q, a. Shares x-data="{ open: 0 }" from the parent list wrapper.{% endcomment %}
+<div class="reveal rounded-xl overflow-hidden" style="background: var(--surface-1); border: 1px solid var(--border);">
+    <button type="button" @click="open = (open === {{ index }} ? 0 : {{ index }})" class="w-full flex items-center justify-between gap-4 text-start px-5 py-4">
+        <span class="text-sm font-semibold" style="color: var(--text-primary);">{{ q }}</span>
+        <svg class="faq-chevron flex-shrink-0" :style="open === {{ index }} ? 'transform: rotate(180deg)' : ''" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div x-show="open === {{ index }}" x-collapse x-cloak class="px-5 pb-4 text-sm leading-relaxed" style="color: var(--text-secondary);">
+        {{ a }}
+    </div>
+</div>
